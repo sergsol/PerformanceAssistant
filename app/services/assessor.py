@@ -51,6 +51,37 @@ Rules you must follow:
 - Return ONLY JSON matching the required schema. No prose, no markdown fences."""
 
 
+LANGUAGE_NAMES = {
+    "en": "English",
+    "pl": "Polish (polski)",
+    "uk": "Ukrainian (українська)",
+    "de": "German (Deutsch)",
+    "ru": "Russian (русский)",
+}
+
+
+def _language_rules(lang: str) -> str:
+    """Prompt section that makes the model answer in the user's UI language.
+
+    Only the prose is translated: JSON keys and the band enum values stay in English
+    because the app parses them.
+    """
+    name = LANGUAGE_NAMES.get(lang, LANGUAGE_NAMES["en"])
+    if lang == "en" or lang not in LANGUAGE_NAMES:
+        return ""
+    return f"""
+
+OUTPUT LANGUAGE: {name}
+Write every human-readable string value in {name}: overall_summary, each dimension name,
+evidence, gap and recommendations.
+Keep the scorecard's dimension order and meaning; translate each dimension name naturally.
+Evidence may quote the person's own words; if they wrote in another language, translate or
+paraphrase the quote into {name}.
+Do NOT translate JSON keys, and keep the enum values exactly as English:
+"Below", "Meets", "Exceeds" (for overall_band, trending and every band). Use a natural,
+professional tone and standard {name} workplace terminology."""
+
+
 def build_prompt(req: AssessRequest, role: str = "senior_qa") -> tuple[str, str]:
     """Return (system, user) prompt strings."""
     scorecard = load_scorecard(role)
@@ -107,7 +138,9 @@ Recommendations rules:
   mentor, a meeting they run) — not an attitude change or generic advice.
 - Where possible, build on something the person already does (e.g. "You already run the
   regression suite — next, write the risk-based test strategy for that area and get sign-off").
-- Do not skip a dimension just because the person scored well overall."""
+- Do not skip a dimension just because the person scored well overall.""" + _language_rules(
+        req.language
+    )
     return _SYSTEM, user
 
 
