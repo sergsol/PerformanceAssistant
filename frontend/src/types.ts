@@ -3,6 +3,7 @@ export interface AssessInput {
   scorecard_role: string
   company?: string | null
   tech_context?: string | null
+  previous_result?: AssessResult | null
 }
 
 export interface DimensionScore {
@@ -18,4 +19,33 @@ export interface AssessResult {
   trending: string | null
   dimensions: DimensionScore[]
   recommendations: string[]
+}
+
+export type Change = 'improved' | 'declined' | 'same' | 'new' | 'removed'
+
+export interface DimensionChange {
+  dimension: string
+  previous: DimensionScore['band'] | null
+  current: DimensionScore['band'] | null
+  change: Change
+}
+
+export interface Comparison {
+  overall_previous: AssessResult['overall_band']
+  overall_current: AssessResult['overall_band']
+  overall_change: 'improved' | 'declined' | 'same'
+  dimensions: DimensionChange[]
+  new_recommendations: string[]
+  dropped_recommendations: string[]
+}
+
+export interface AssessResponse extends AssessResult {
+  comparison?: Comparison | null
+}
+
+export interface ExportEnvelope {
+  schema_version: number
+  exported_at: string
+  scorecard_role: string | null
+  result: AssessResult
 }

@@ -8,10 +8,12 @@ from sqlmodel import Session, select
 from app.auth.deps import get_current_user
 from app.db.models import Assessment, Profile, User
 from app.db.session import get_session
+from app.schemas.compare import AssessResponse, PreviousResult
 from app.schemas.request import AssessRequest
 from app.schemas.result import AssessResult
 from app.scorecard.loader import load_scorecard
 from app.services.assessor import assess
+from app.services.compare import compare_results
 from app.services.llm import get_llm_client
 from app.services.ratelimit import RateLimiter
 from app.settings import get_settings
@@ -30,6 +32,11 @@ class AssessInput(BaseModel):
     )
     company: str | None = Field(default=None, max_length=200)
     tech_context: str | None = Field(default=None, max_length=300)
+    previous_result: PreviousResult | None = Field(
+        default=None,
+        description="Optional earlier result (from a user-downloaded export). Validated and "
+        "used in memory only; never stored or logged.",
+    )
 
 
 def _client_ip(request: Request) -> str:
@@ -47,7 +54,7 @@ def _check_rate_limit(request: Request) -> None:
         )
 
 
-@router.post("/assess", response_model=AssessResult)
+@router.post("/assess", response_model=AssessResponse)
 def api_assess(
     body: AssessInput,
     request: Request,
@@ -81,6 +88,7 @@ def api_assess(
         company=body.company or (profile.company if profile else None),
         tech_context=body.tech_context or (profile.tech_context if profile else None),
         self_report=body.self_report,
+        previous=body.previous_result,
     )
     client = get_llm_client()
     try:
@@ -103,4 +111,7 @@ def api_assess(
             )
         )
         session.commit()
-    return result
+    response = AssessResponse(**result.model_dump())
+    if body.previous_result is not None:
+        response.comparison = compare_results(body.previous_result, result)
+    return response
