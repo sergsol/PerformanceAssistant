@@ -220,7 +220,12 @@ def test_privacy_page_mentions_feedback(page: Page):
 def test_analytics_off_by_default_makes_no_third_party_requests(page: Page):
     """Without VITE_ANALYTICS_* at build time, no analytics script loads and Privacy says so."""
     external: list[str] = []
-    page.on("request", lambda r: external.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith("data:") else None)
+
+    def record(request) -> None:
+        if not request.url.startswith((BASE, "data:")):
+            external.append(request.url)
+
+    page.on("request", record)
     page.goto(BASE)
     page.wait_for_selector("text=Continue")
     assert page.locator("script[data-analytics]").count() == 0
