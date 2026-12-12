@@ -169,3 +169,18 @@ def test_wake_banner_absent_when_server_is_warm(page: Page) -> None:
     page.goto(BASE)
     page.wait_for_timeout(2500)
     expect(page.get_by_test_id("wake-banner")).to_have_count(0)
+
+
+def test_privacy_page_reachable_and_complete(page: Page) -> None:
+    page.goto(BASE)
+    page.get_by_test_id("privacy-link").click()
+    expect(page).to_have_url(re.compile(r"/privacy$"))
+    body = page.get_by_test_id("privacy-page")
+    expect(body.get_by_role("heading", name="Privacy & GDPR")).to_be_visible()
+    for topic in ["AI model providers", "Your GDPR rights", "Technical data", "Contact"]:
+        expect(body.get_by_role("heading", name=topic)).to_be_visible()
+
+
+def test_privacy_deep_link_not_redirected(page: Page) -> None:
+    page.goto(f"{BASE}/privacy")
+    expect(page).to_have_url(re.compile(r"/privacy$"))
