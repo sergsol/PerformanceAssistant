@@ -53,3 +53,8 @@ class DailyCap:
                 return False
             self._count += 1
             return True
+
+    def used(self) -> int:
+        today = time.strftime("%Y-%m-%d", time.gmtime())
+        with self._lock:
+            return self._count if today == self._day else 0

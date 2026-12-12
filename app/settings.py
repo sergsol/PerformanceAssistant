@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     # Render adds the real client IP as the LAST X-Forwarded-For entry.
     trusted_proxy_hops: int = 1
 
+    # --- Observability (all optional; see docs/OBSERVABILITY.md) ---
+    app_version: str = "dev"
+    sentry_dsn: str = ""  # empty = Sentry disabled
+    # Bearer token for GET /api/metrics. Empty = endpoint disabled (404).
+    metrics_token: str = ""
+
     # Assessment reproducibility knob for calibration tests
     llm_temperature: float = 0.2
 

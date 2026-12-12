@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+monitoring = ["sentry-sdk[fastapi]>=2.0"]  # optional: enabled by SENTRY_DSN
 dev = [
     "pytest>=8.3",
     "pytest-asyncio>=0.24",

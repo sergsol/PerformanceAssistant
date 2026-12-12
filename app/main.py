@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -9,6 +11,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.db.session import init_db
+from app.observability import (
+    PROCESS_STARTED,
+    init_sentry,
+    install_request_logging,
+    log_event,
+    setup_logging,
+)
 from app.routes import api, api_auth, api_history, api_profile
 from app.services.ratelimit import DailyCap, RateLimiter
 from app.settings import get_settings
@@ -20,9 +29,20 @@ from app.settings import get_settings
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 
+setup_logging()
+SENTRY_ON = init_sentry()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    log_event(
+        logging.getLogger("app"),
+        "boot",
+        boot_seconds=round(time.time() - PROCESS_STARTED, 2),
+        provider=get_settings().llm_provider,
+        sentry=SENTRY_ON,
+    )
     yield
 
 
@@ -47,6 +67,8 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
     )
+
+    install_request_logging(app)
 
     @app.middleware("http")
     async def security_headers(request, call_next):
