@@ -37,6 +37,13 @@ services:
     runtime: static
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: frontend/dist
+    envVars:
+      # Form endpoint (e.g. https://formspree.io/f/xxxx) that emails the owner. Set in the dashboard.
+      - key: VITE_FEEDBACK_URL
+        sync: false
+      # Or just a public email address to show as a mailto link.
+      - key: VITE_FEEDBACK_EMAIL
+        sync: false
     routes:
       - type: rewrite
         source: /*

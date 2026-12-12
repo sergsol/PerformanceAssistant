@@ -12,6 +12,7 @@ Run locally:
 
 from __future__ import annotations
 
+import json
 import os
 import re
 
@@ -184,3 +185,33 @@ def test_privacy_page_reachable_and_complete(page: Page) -> None:
 def test_privacy_deep_link_not_redirected(page: Page) -> None:
     page.goto(f"{BASE}/privacy")
     expect(page).to_have_url(re.compile(r"/privacy$"))
+
+
+def test_feedback_link_in_nav_opens_feedback_page(page: Page):
+    page.goto(BASE)
+    page.get_by_test_id("nav-feedback").click()
+    expect(page.get_by_test_id("feedback-page")).to_be_visible()
+
+
+def test_feedback_form_posts_message_without_assessment_data(page: Page):
+    """Needs a build with VITE_FEEDBACK_URL set; otherwise the GitHub fallback is shown."""
+    page.goto(f"{BASE}/feedback")
+    if page.locator("textarea[name=message]").count() == 0:
+        expect(page.get_by_role("link", name="leave feedback on GitHub")).to_be_visible()
+        pytest.skip("VITE_FEEDBACK_URL not set in this build")
+    sent: list[dict] = []
+
+    def handle(route):
+        sent.append(json.loads(route.request.post_data))
+        route.fulfill(status=200, content_type="application/json", body="{}")
+
+    page.route("**/*feedback-endpoint*", handle)
+    page.fill("textarea[name=message]", "Great tool!")
+    page.click("button:has-text('Send feedback')")
+    expect(page.get_by_role("status")).to_contain_text("Thank you")
+    assert sent == [{"message": "Great tool!"}]
+
+
+def test_privacy_page_mentions_feedback(page: Page):
+    page.goto(f"{BASE}/privacy")
+    expect(page.get_by_role("heading", name="Feedback")).to_be_visible()
