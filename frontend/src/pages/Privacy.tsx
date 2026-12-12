@@ -1,4 +1,5 @@
 import Nav from '../components/Nav'
+import { ANALYTICS_ENABLED, ANALYTICS_PROVIDER } from '../analytics'
 
 const CONTACT = 'https://github.com/sergsol/PerformanceAssistant/issues'
 
@@ -6,7 +7,9 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: 'Short version',
     body: [
-      'Performance Assistant has no accounts, no database of user content, no cookies and no analytics. What you type is used once to generate your assessment and is not saved by this app.',
+      ANALYTICS_ENABLED
+        ? 'Performance Assistant has no accounts, no database of user content and no cookies. What you type is used once to generate your assessment and is not saved by this app. The site uses cookieless, aggregate visit statistics that never include what you type.'
+        : 'Performance Assistant has no accounts, no database of user content, no cookies and no analytics. What you type is used once to generate your assessment and is not saved by this app.',
     ],
   },
   {
@@ -29,6 +32,16 @@ const SECTIONS: { title: string; body: string[] }[] = [
       'To stop abuse, your IP address is held in the server’s memory for up to one hour to count requests, then discarded. It is not written to a database. Our hosting and network providers (Render and Cloudflare) process IP addresses and request metadata in their own server logs under their own policies.',
     ],
   },
+  ...(ANALYTICS_ENABLED
+    ? [
+        {
+          title: 'Visit statistics',
+          body: [
+            `To see how many people use the site, we use ${ANALYTICS_PROVIDER}, a privacy-focused analytics service. It sets no cookies and does not use local storage or fingerprint you across sites. It records page views, referrer (for example LinkedIn), approximate country, browser/device type and a count of completed assessments. It never receives your self-assessment text, your results, or any account data, and it honours your browser’s Do Not Track setting. Data is aggregated and cannot be used to identify you.`,
+          ],
+        },
+      ]
+    : []),
   {
     title: 'Feedback',
     body: [
