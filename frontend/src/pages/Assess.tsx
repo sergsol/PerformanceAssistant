@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { trackEvent } from '../analytics'
 import Nav from '../components/Nav'
 import { assess } from '../api/assess'
 import { ApiError } from '../api/client'
@@ -39,6 +40,7 @@ export default function Assess() {
         tech_context: selection!.techContext || null,
       })
       setResult(r)
+      trackEvent('assessment_completed', { role: selection!.scorecardKey })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong')
     } finally { setLoading(false) }

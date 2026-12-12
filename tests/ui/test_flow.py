@@ -215,3 +215,15 @@ def test_feedback_form_posts_message_without_assessment_data(page: Page):
 def test_privacy_page_mentions_feedback(page: Page):
     page.goto(f"{BASE}/privacy")
     expect(page.get_by_role("heading", name="Feedback")).to_be_visible()
+
+
+def test_analytics_off_by_default_makes_no_third_party_requests(page: Page):
+    """Without VITE_ANALYTICS_* at build time, no analytics script loads and Privacy says so."""
+    external: list[str] = []
+    page.on("request", lambda r: external.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith("data:") else None)
+    page.goto(BASE)
+    page.wait_for_selector("text=Continue")
+    assert page.locator("script[data-analytics]").count() == 0
+    assert not [u for u in external if "umami" in u or "plausible" in u]
+    page.goto(f"{BASE}/privacy")
+    expect(page.get_by_test_id("privacy-page")).to_contain_text("no analytics")
