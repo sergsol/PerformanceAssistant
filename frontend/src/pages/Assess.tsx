@@ -91,6 +91,9 @@ export default function Assess() {
             {loading ? 'Assessing…' : 'Get assessment'}
           </button>
         </form>
+        <p className="text-xs text-slate-500 mt-2">
+          🔒 Not stored: your text is sent to an AI model only to produce this result, and disappears when you close the page.
+        </p>
 
         {error && <p className="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
 

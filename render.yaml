@@ -20,6 +20,11 @@ services:
         value: gpt-4o-mini
       - key: DATABASE_URL
         sync: false
+      # Only the static site may call the API from a browser.
+      - key: CORS_ORIGINS
+        value: https://topperformer.onrender.com
+      - key: ASSESS_DAILY_CAP
+        value: "300"
 
   - type: web
     name: performanceassistant-frontend

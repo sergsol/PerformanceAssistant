@@ -141,3 +141,31 @@ def test_empty_self_assessment_cannot_be_submitted(page: Page):
     pick_role(page, "Developer", "Senior Developer")
     page.wait_for_url(f"{BASE}/assess")
     expect(page.get_by_role("button", name="Get assessment")).to_be_disabled()
+
+
+def test_privacy_note_visible_on_home(page: Page) -> None:
+    page.goto(BASE)
+    expect(page.get_by_test_id("privacy-note")).to_contain_text("not stored by this app")
+
+
+def test_wake_banner_shown_while_server_cold_starts(page: Page) -> None:
+    """Simulate a sleeping server: /api/health hangs, then answers."""
+    state = {"calls": 0}
+
+    def slow_health(route):
+        state["calls"] += 1
+        if state["calls"] < 2:
+            route.abort()  # connection failure while the host boots
+        else:
+            route.fulfill(status=200, content_type="application/json", body='{"status":"ok"}')
+
+    page.route("**/api/health", slow_health)
+    page.goto(BASE)
+    expect(page.get_by_test_id("wake-banner")).to_be_visible(timeout=5000)
+    expect(page.get_by_test_id("wake-banner")).to_be_hidden(timeout=15000)
+
+
+def test_wake_banner_absent_when_server_is_warm(page: Page) -> None:
+    page.goto(BASE)
+    page.wait_for_timeout(2500)
+    expect(page.get_by_test_id("wake-banner")).to_have_count(0)

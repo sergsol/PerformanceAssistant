@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -13,10 +15,17 @@ from app.schemas.result import AssessResult
 from app.scorecard.loader import load_scorecard
 from app.services.assessor import assess
 from app.services.llm import get_llm_client
-from app.services.ratelimit import RateLimiter
+from app.services.ratelimit import DailyCap, RateLimiter
 from app.settings import get_settings
 
+logger = logging.getLogger("assess")
 router = APIRouter(prefix="/api", tags=["assess"])
+
+
+@router.get("/health")
+def health() -> dict[str, str]:
+    """Cheap liveness probe; the frontend uses it to detect a cold-starting server."""
+    return {"status": "ok"}
 
 
 class AssessInput(BaseModel):
@@ -33,9 +42,14 @@ class AssessInput(BaseModel):
 
 
 def _client_ip(request: Request) -> str:
+    # The first entries are client-controlled (spoofable). The reverse proxy appends
+    # the real peer, so count from the right.
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        n = max(get_settings().trusted_proxy_hops, 1)
+        if hops:
+            return hops[-n] if len(hops) >= n else hops[0]
     return request.client.host if request.client else "unknown"
 
 
@@ -44,6 +58,12 @@ def _check_rate_limit(request: Request) -> None:
     if limiter is not None and not limiter.allow(_client_ip(request)):
         raise HTTPException(
             status_code=429, detail="Too many assessments from your network. Try again later."
+        )
+    cap: DailyCap | None = getattr(request.app.state, "daily_cap", None)
+    if cap is not None and not cap.allow():
+        raise HTTPException(
+            status_code=503,
+            detail="The assistant has reached its daily limit. Please come back tomorrow.",
         )
 
 
@@ -86,12 +106,18 @@ def api_assess(
     try:
         result = assess(req, client, role=role, temperature=settings.llm_temperature)
     except httpx.HTTPStatusError as exc:
+        # Log only the status code: never the user's text or the provider's raw body.
+        logger.warning("LLM provider returned HTTP %s", exc.response.status_code)
         raise HTTPException(
             status_code=502,
-            detail=f"LLM error {exc.response.status_code}: {exc.response.text[:300]}",
-        ) from exc
+            detail="The AI service is busy right now. Please try again in a minute.",
+        ) from None
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from None
+        logger.warning("Assessment failed: %s", type(exc).__name__)
+        raise HTTPException(
+            status_code=500,
+            detail="Something went wrong while generating your assessment. Please try again.",
+        ) from None
 
     if user is not None:
         session.add(

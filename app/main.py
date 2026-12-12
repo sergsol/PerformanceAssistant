@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.db.session import init_db
 from app.routes import api, api_auth, api_history, api_profile
-from app.services.ratelimit import RateLimiter
+from app.services.ratelimit import DailyCap, RateLimiter
 from app.settings import get_settings
 
 # In production the React frontend is deployed separately (see render.yaml).
@@ -28,18 +28,40 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title=settings.app_name, lifespan=lifespan)
+    # No public API docs: the app is a single-purpose tool.
+    app = FastAPI(
+        title=settings.app_name,
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
     app.state.assess_limiter = RateLimiter(settings.assess_rate_limit_per_hour)
+    app.state.daily_cap = DailyCap(settings.assess_daily_cap)
+    origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()] or ["*"]
+    # No cookies are used, so credentials are never needed.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
     )
-    app.include_router(api_auth.router)
-    app.include_router(api_profile.router)
-    app.include_router(api_history.router)
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        if request.url.path.startswith("/api"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    if settings.enable_accounts:
+        app.include_router(api_auth.router)
+        app.include_router(api_profile.router)
+        app.include_router(api_history.router)
     app.include_router(api.router)
 
     if FRONTEND_DIST.is_dir():

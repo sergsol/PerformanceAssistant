@@ -31,3 +31,25 @@ class RateLimiter:
                 return False
             hits.append(now)
             return True
+
+
+class DailyCap:
+    """Global per-UTC-day request counter (budget guard across all clients)."""
+
+    def __init__(self, cap: int) -> None:
+        self.cap = cap
+        self._day = ""
+        self._count = 0
+        self._lock = threading.Lock()
+
+    def allow(self) -> bool:
+        if self.cap <= 0:
+            return True
+        today = time.strftime("%Y-%m-%d", time.gmtime())
+        with self._lock:
+            if today != self._day:
+                self._day, self._count = today, 0
+            if self._count >= self.cap:
+                return False
+            self._count += 1
+            return True
