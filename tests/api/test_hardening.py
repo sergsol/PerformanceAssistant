@@ -23,7 +23,9 @@ def test_health_endpoint(public_client):
     assert public_client.get("/api/health").json() == {"status": "ok"}
 
 
-@pytest.mark.parametrize("path", ["/api/auth/register", "/api/auth/login", "/api/history", "/api/profile"])
+@pytest.mark.parametrize(
+    "path", ["/api/auth/register", "/api/auth/login", "/api/history", "/api/profile"]
+)
 def test_account_routes_not_exposed(public_client, path):
     assert public_client.post(path, json={}).status_code in (404, 405)
 
@@ -52,7 +54,9 @@ def test_spoofed_forwarded_for_does_not_bypass_rate_limit(monkeypatch, public_cl
     monkeypatch.setattr(get_settings(), "assess_rate_limit_per_hour", 2)
     c = TestClient(create_app())
     codes = [
-        c.post("/api/assess", json=BODY, headers={"X-Forwarded-For": f"9.9.9.{i}, 203.0.113.7"}).status_code
+        c.post(
+            "/api/assess", json=BODY, headers={"X-Forwarded-For": f"9.9.9.{i}, 203.0.113.7"}
+        ).status_code
         for i in range(3)
     ]
     assert codes == [200, 200, 429]
@@ -71,7 +75,8 @@ def test_llm_errors_are_sanitised(monkeypatch, public_client):
     class Boom:
         def complete_json(self, *a, **k):
             raise httpx.HTTPStatusError(
-                "x", request=httpx.Request("POST", "http://x"),
+                "x",
+                request=httpx.Request("POST", "http://x"),
                 response=httpx.Response(429, text="SECRET-PROVIDER-BODY sk-123"),
             )
 
