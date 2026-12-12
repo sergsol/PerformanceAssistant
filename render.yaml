@@ -5,6 +5,7 @@ services:
     name: performanceassistant-api
     runtime: docker
     plan: free
+    healthCheckPath: /api/health
     envVars:
       - key: SECRET_KEY
         generateValue: true
@@ -25,12 +26,24 @@ services:
         value: https://topperformer.onrender.com
       - key: ASSESS_DAILY_CAP
         value: "300"
+      # Observability (optional, see docs/OBSERVABILITY.md)
+      - key: SENTRY_DSN
+        sync: false
+      - key: METRICS_TOKEN
+        generateValue: true
 
   - type: web
     name: performanceassistant-frontend
     runtime: static
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: frontend/dist
+    envVars:
+      # Form endpoint (e.g. https://formspree.io/f/xxxx) that emails the owner. Set in the dashboard.
+      - key: VITE_FEEDBACK_URL
+        sync: false
+      # Or just a public email address to show as a mailto link.
+      - key: VITE_FEEDBACK_EMAIL
+        sync: false
     routes:
       - type: rewrite
         source: /*

@@ -30,6 +30,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
+    title: 'Feedback',
+    body: [
+      'You can email the author from the Feedback page; that opens your own email app and nothing passes through this app. If a feedback form is shown instead, the message you type (and your email, only if you choose to add it) is sent from your browser to a third-party form service that forwards it by email to the author. This app’s server does not receive or store it, and your assessment text and result are never attached. Please do not include confidential or personal information. The form provider processes the message under its own privacy policy, and the author keeps it only as long as needed to read and reply; ask for deletion via the contact link below.',
+    ],
+  },
+  {
     title: 'Your GDPR rights',
     body: [
       'The legal basis for processing your input is performing the service you ask for (Art. 6(1)(b) GDPR) and, for abuse prevention, our legitimate interest (Art. 6(1)(f)).',

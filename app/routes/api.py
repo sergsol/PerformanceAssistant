@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import logging
 
 import httpx
@@ -10,6 +11,7 @@ from sqlmodel import Session, select
 from app.auth.deps import get_current_user
 from app.db.models import Assessment, Profile, User
 from app.db.session import get_session
+from app.observability import metrics
 from app.schemas.compare import AssessResponse, PreviousResult
 from app.schemas.request import AssessRequest
 from app.scorecard.loader import load_scorecard
@@ -27,6 +29,19 @@ router = APIRouter(prefix="/api", tags=["assess"])
 def health() -> dict[str, str]:
     """Cheap liveness probe; the frontend uses it to detect a cold-starting server."""
     return {"status": "ok"}
+
+
+@router.get("/metrics", include_in_schema=False)
+def get_metrics(request: Request) -> dict:
+    """Aggregate, PII-free counters. Disabled unless METRICS_TOKEN is set."""
+    token = get_settings().metrics_token
+    supplied = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+    if not token or not hmac.compare_digest(supplied, token):
+        raise HTTPException(status_code=404, detail="Not found")
+    cap: DailyCap | None = getattr(request.app.state, "daily_cap", None)
+    snap = metrics.snapshot()
+    snap["daily_cap"] = {"cap": cap.cap, "used_today": cap.used()} if cap else None
+    return snap
 
 
 class AssessInput(BaseModel):
