@@ -25,7 +25,9 @@ def compare_results(previous: PreviousResult, current: AssessResult) -> Comparis
         if name in prev:
             dims.append(
                 DimensionChange(
-                    dimension=name, previous=prev[name], current=band,
+                    dimension=name,
+                    previous=prev[name],
+                    current=band,
                     change=_delta(prev[name], band),
                 )
             )
