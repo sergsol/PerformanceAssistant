@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api/client'
+import { useI18n } from '../i18n'
 
 type State = 'checking' | 'waking' | 'ready'
 
@@ -7,6 +8,7 @@ type State = 'checking' | 'waking' | 'ready'
 // up to ~60 s. Ping /api/health on load and, if it is slow, show a friendly notice
 // instead of leaving people staring at a form that will fail.
 export default function WakeBanner() {
+  const { t } = useI18n()
   const [state, setState] = useState<State>('checking')
   const [seconds, setSeconds] = useState(0)
 
@@ -41,8 +43,7 @@ export default function WakeBanner() {
       <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
         <span className="inline-block w-4 h-4 rounded-full border-2 border-amber-600 border-t-transparent animate-spin" />
         <span>
-          The server is waking up after a quiet period (free hosting) — this takes up to a minute.
-          You can start filling in the form meanwhile. <span className="text-amber-700">{seconds}s</span>
+          {t('wake.message')} <span className="text-amber-700">{t('wake.seconds', { n: seconds })}</span>
         </span>
       </div>
     </div>

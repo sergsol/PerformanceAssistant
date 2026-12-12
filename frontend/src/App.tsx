@@ -3,9 +3,11 @@ import Home from './pages/Home'
 import Assess from './pages/Assess'
 import WakeBanner from './components/WakeBanner'
 import { SelectionProvider } from './context/SelectionContext'
+import { I18nProvider } from './i18n'
 
 export default function App() {
   return (
+    <I18nProvider>
     <SelectionProvider>
       <BrowserRouter>
         <WakeBanner />
@@ -17,5 +19,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </SelectionProvider>
+    </I18nProvider>
   )
 }

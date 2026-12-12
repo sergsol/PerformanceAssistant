@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import Nav from '../components/Nav'
 import { useSelection } from '../context/SelectionContext'
 import { ROLE_GROUPS, findRole } from '../data/roles'
+import { useI18n, type MessageKey } from '../i18n'
 
 export default function Home() {
   const navigate = useNavigate()
+  const { t, levelTitle } = useI18n()
   const { selection, setSelection } = useSelection()
   const initial = selection ? findRole(selection.scorecardKey) : null
   const [roleId, setRoleId] = useState(initial?.group.id ?? '')
@@ -29,62 +31,60 @@ export default function Home() {
     <div className="min-h-screen bg-slate-50">
       <Nav />
       <main className="max-w-3xl mx-auto px-4 py-6">
-        <h1 className="text-2xl font-medium mb-1">How is your performance really going?</h1>
+        <h1 className="text-2xl font-medium mb-1">{t('home.title')}</h1>
         <p className="text-sm text-slate-600 mb-6">
-          Pick your role and level, describe what you did this cycle, and get an honest read on whether
-          it reads as Below, Meets, or Exceeds expectations. No account needed.
+          {t('home.intro')}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <fieldset>
-            <legend className={labelCls}>1. Your role</legend>
+            <legend className={labelCls}>{t('home.step.role')}</legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {ROLE_GROUPS.map(g => (
                 <label key={g.id}
                   className={`cursor-pointer rounded-lg border px-3 py-3 text-sm bg-white has-[:checked]:border-slate-900 has-[:checked]:ring-1 has-[:checked]:ring-slate-900 hover:border-slate-400 ${roleId === g.id ? 'border-slate-900 ring-1 ring-slate-900' : 'border-slate-200'}`}>
                   <input type="radio" name="role" value={g.id} checked={roleId === g.id} className="sr-only"
                     onChange={() => { setRoleId(g.id); setLevelKey('') }} />
-                  <span className="block font-medium">{g.label}</span>
-                  <span className="block text-xs text-slate-500 mt-0.5">{g.blurb}</span>
+                  <span className="block font-medium">{t(`role.${g.id}.label` as MessageKey)}</span>
+                  <span className="block text-xs text-slate-500 mt-0.5">{t(`role.${g.id}.blurb` as MessageKey)}</span>
                 </label>
               ))}
             </div>
           </fieldset>
 
           <div>
-            <label htmlFor="level" className={labelCls}>2. Your level</label>
+            <label htmlFor="level" className={labelCls}>{t('home.step.level')}</label>
             <select id="level" name="level" value={levelKey} onChange={e => setLevelKey(e.target.value)}
               disabled={!group} required className={inputCls}>
-              <option value="" disabled>{group ? '— Select level —' : '— Select a role first —'}</option>
-              {group?.levels.map(l => <option key={l.key} value={l.key}>{l.title}</option>)}
+              <option value="" disabled>{group ? t('home.level.pick') : t('home.level.pickRole')}</option>
+              {group?.levels.map(l => <option key={l.key} value={l.key}>{levelTitle(l.key, l.title)}</option>)}
             </select>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="company" className={labelCls}>Company <span className="text-slate-400 font-normal">(optional)</span></label>
+              <label htmlFor="company" className={labelCls}>{t('home.company')} <span className="text-slate-400 font-normal">{t('home.optional')}</span></label>
               <input id="company" name="company" value={company} maxLength={200} onChange={e => setCompany(e.target.value)}
-                placeholder="Acme Corp" className={inputCls} />
+                placeholder={t('home.company.placeholder')} className={inputCls} />
             </div>
             <div>
-              <label htmlFor="tech_context" className={labelCls}>Domain / tech context <span className="text-slate-400 font-normal">(optional)</span></label>
+              <label htmlFor="tech_context" className={labelCls}>{t('home.tech')} <span className="text-slate-400 font-normal">{t('home.optional')}</span></label>
               <input id="tech_context" name="tech_context" value={techContext} maxLength={300} onChange={e => setTechContext(e.target.value)}
-                placeholder="e.g. fintech payments, mobile SDK" className={inputCls} />
+                placeholder={t('home.tech.placeholder')} className={inputCls} />
             </div>
           </div>
 
           <button disabled={!levelKey}
             className="w-full sm:w-auto bg-slate-900 text-white rounded-lg px-6 py-3 text-base font-medium disabled:opacity-60">
-            Continue
+            {t('home.continue')}
           </button>
         </form>
 
         <p data-testid="privacy-note" className="text-xs text-slate-600 mt-8 bg-white border border-slate-200 rounded-lg px-3 py-2">
-          🔒 Private by design: no accounts, no database, no analytics. What you write is sent to an AI model once to
-          generate your assessment and is not stored by this app. Please don't include confidential company or personal details.
+          {t('home.privacy')}
         </p>
         <p className="text-xs text-slate-500 mt-4">
-          A coaching and rehearsal tool, not an HR system: it has no view of manager feedback or company calibration.
+          {t('home.disclaimer')}
         </p>
       </main>
     </div>

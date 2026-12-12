@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 from app.auth.deps import get_current_user
 from app.db.models import Assessment, Profile, User
 from app.db.session import get_session
-from app.schemas.request import AssessRequest
+from app.schemas.request import AssessRequest, Language
 from app.schemas.result import AssessResult
 from app.scorecard.loader import load_scorecard
 from app.services.assessor import assess
@@ -39,6 +39,9 @@ class AssessInput(BaseModel):
     )
     company: str | None = Field(default=None, max_length=200)
     tech_context: str | None = Field(default=None, max_length=300)
+    language: Language = Field(
+        default="en", description="Language of the returned assessment text (en, pl, uk, de, ru)."
+    )
 
 
 def _client_ip(request: Request) -> str:
@@ -101,6 +104,7 @@ def api_assess(
         company=body.company or (profile.company if profile else None),
         tech_context=body.tech_context or (profile.tech_context if profile else None),
         self_report=body.self_report,
+        language=body.language,
     )
     client = get_llm_client()
     try:

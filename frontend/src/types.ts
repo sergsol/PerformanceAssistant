@@ -3,6 +3,7 @@ export interface AssessInput {
   scorecard_role: string
   company?: string | null
   tech_context?: string | null
+  language?: string
 }
 
 export interface DimensionScore {
