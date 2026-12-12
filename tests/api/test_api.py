@@ -279,7 +279,10 @@ def test_previous_result_is_not_persisted(client, registered_client):
     marker = "UNIQUE-MARKER-9f3a"
     registered_client.post(
         "/api/assess",
-        json={"self_report": "I test.", "previous_result": _previous_payload(overall_summary=marker)},
+        json={
+            "self_report": "I test.",
+            "previous_result": _previous_payload(overall_summary=marker),
+        },
     )
     with Session(engine) as s:
         rows = s.exec(select(Assessment)).all()

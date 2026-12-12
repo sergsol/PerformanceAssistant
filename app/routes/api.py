@@ -10,7 +10,6 @@ from app.db.models import Assessment, Profile, User
 from app.db.session import get_session
 from app.schemas.compare import AssessResponse, PreviousResult
 from app.schemas.request import AssessRequest
-from app.schemas.result import AssessResult
 from app.scorecard.loader import load_scorecard
 from app.services.assessor import assess
 from app.services.compare import compare_results
