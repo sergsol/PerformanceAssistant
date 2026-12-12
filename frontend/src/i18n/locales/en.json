@@ -16,6 +16,7 @@
   "home.continue": "Continue",
   "home.privacy": "🔒 Private by design: no accounts, no database, no analytics. What you write is sent to an AI model once to generate your assessment and is not stored by this app. Please don't include confidential company or personal details.",
   "home.disclaimer": "A coaching and rehearsal tool, not an HR system: it has no view of manager feedback or company calibration.",
+  "privacy.link": "Privacy & GDPR",
   "assess.title": "Your self-assessment",
   "assess.assessedAgainst": "Assessed against {title} expectations.",
   "assess.tips.toggle": "Tips for a stronger self assessment",

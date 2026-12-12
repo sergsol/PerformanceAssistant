@@ -52,7 +52,7 @@ def test_home_page_is_fully_translated(page: Page, lang: str):
     expect(page.get_by_text(t["home.intro"])).to_be_visible()
     expect(page.get_by_text(t["home.step.role"])).to_be_visible()
     expect(page.get_by_text(t["home.step.level"])).to_be_visible()
-    expect(page.get_by_test_id("privacy-note")).to_have_text(t["home.privacy"])
+    expect(page.get_by_test_id("privacy-note")).to_contain_text(t["home.privacy"])
     expect(page.get_by_text(t["home.disclaimer"])).to_be_visible()
     for group in ("dev", "qa", "devops", "security", "po", "prodm", "pm", "hr"):
         expect(page.get_by_text(t[f"role.{group}.label"], exact=True).first).to_be_visible()

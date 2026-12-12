@@ -1,5 +1,5 @@
 import { useState, FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import Nav from '../components/Nav'
 import { assess } from '../api/assess'
 import { ApiError } from '../api/client'
@@ -104,7 +104,8 @@ export default function Assess() {
           </button>
         </form>
         <p className="text-xs text-slate-500 mt-2">
-          {t('assess.privacy')}
+          {t('assess.privacy')}{' '}
+          <Link to="/privacy" className="underline">{t('privacy.link')}</Link>
         </p>
 
         {error && <p className="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}

@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Nav from '../components/Nav'
 import { useSelection } from '../context/SelectionContext'
 import { ROLE_GROUPS, findRole } from '../data/roles'
@@ -81,7 +82,8 @@ export default function Home() {
         </form>
 
         <p data-testid="privacy-note" className="text-xs text-slate-600 mt-8 bg-white border border-slate-200 rounded-lg px-3 py-2">
-          {t('home.privacy')}
+          {t('home.privacy')}{' '}
+          <Link to="/privacy" className="underline" data-testid="privacy-link">{t('privacy.link')}</Link>
         </p>
         <p className="text-xs text-slate-500 mt-4">
           {t('home.disclaimer')}

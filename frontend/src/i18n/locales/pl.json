@@ -16,6 +16,7 @@
   "home.continue": "Dalej",
   "home.privacy": "🔒 Prywatność od podstaw: bez kont, bez bazy danych, bez analityki. To, co napiszesz, trafia jednorazowo do modelu AI, aby wygenerować ocenę, i nie jest przechowywane przez tę aplikację. Prosimy nie podawać poufnych danych firmowych ani danych osobowych.",
   "home.disclaimer": "Narzędzie do coachingu i przygotowania się do rozmowy oceniającej, a nie system HR: nie widzi opinii przełożonego ani kalibracji w firmie.",
+  "privacy.link": "Prywatność i RODO",
   "assess.title": "Twoja samoocena",
   "assess.assessedAgainst": "Ocena względem oczekiwań dla roli: {title}.",
   "assess.tips.toggle": "Wskazówki, jak napisać lepszą samoocenę",

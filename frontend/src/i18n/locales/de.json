@@ -16,6 +16,7 @@
   "home.continue": "Weiter",
   "home.privacy": "🔒 Datenschutz von Anfang an: keine Konten, keine Datenbank, keine Analyse-Tools. Was du schreibst, wird einmalig an ein KI-Modell gesendet, um deine Einschätzung zu erstellen, und von dieser App nicht gespeichert. Bitte gib keine vertraulichen Unternehmensdaten oder personenbezogenen Daten ein.",
   "home.disclaimer": "Ein Coaching- und Übungswerkzeug, kein HR-System: Es kennt weder das Feedback deiner Führungskraft noch die Kalibrierung im Unternehmen.",
+  "privacy.link": "Datenschutz & DSGVO",
   "assess.title": "Deine Selbsteinschätzung",
   "assess.assessedAgainst": "Bewertet anhand der Erwartungen an die Rolle: {title}.",
   "assess.tips.toggle": "Tipps für eine überzeugendere Selbsteinschätzung",
