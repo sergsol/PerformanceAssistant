@@ -15,7 +15,11 @@ class Settings(BaseSettings):
     # --- Core ---
     app_name: str = "Performance Assistant"
     secret_key: str = "dev-only-change-me"  # signs JWTs + sessions; MUST be overridden in prod
-    debug: bool = True
+    debug: bool = False
+    # Accounts/history are legacy and off by default: the public app stores nothing.
+    enable_accounts: bool = False
+    # Comma-separated browser origins allowed to call the API ('*' = any).
+    cors_origins: str = "*"
 
     # --- Auth lifetimes ---
     access_token_ttl_minutes: int = 15  # short-lived access token (JWT)
@@ -38,6 +42,10 @@ class Settings(BaseSettings):
     # --- Anonymous /api/assess guard rails (the endpoint calls a paid LLM) ---
     assess_rate_limit_per_hour: int = 20  # per client IP; 0 disables the limit
     assess_max_self_report_chars: int = 8000
+    # Global cap across ALL clients per UTC day (budget guard); 0 disables.
+    assess_daily_cap: int = 300
+    # Render adds the real client IP as the LAST X-Forwarded-For entry.
+    trusted_proxy_hops: int = 1
 
     # Assessment reproducibility knob for calibration tests
     llm_temperature: float = 0.2

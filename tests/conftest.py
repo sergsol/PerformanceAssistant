@@ -9,6 +9,8 @@ import os
 # Force test config BEFORE app modules import settings.
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 os.environ["LLM_PROVIDER"] = "stub"
+# Legacy account routes are off in production; the legacy tests opt in.
+os.environ["ENABLE_ACCOUNTS"] = "true"
 
 import pytest
 from fastapi.testclient import TestClient
