@@ -19,7 +19,14 @@ def pick_role(page: Page, role_label: str, level_label: str) -> None:
     page.click("button:has-text('Continue')")
 
 
-def submit_report(page: Page, text: str = "I write tests and report bugs.") -> None:
+LONG = (
+    "I wrote the test strategy before any code, presented the contract-testing pattern "
+    "to three squads and caught breaking changes before staging. "
+    "Two risk areas with zero coverage were identified and closed."
+)
+
+
+def submit_report(page: Page, text: str = LONG) -> None:
     page.fill("textarea[name=self_report]", text)
     page.click("button:has-text('Get assessment')")
     page.wait_for_selector("text=Overall verdict")
@@ -33,7 +40,7 @@ def _start(page: Page) -> None:
 
 def test_export_json_then_compare_on_next_run(page: Page, tmp_path):
     _start(page)
-    submit_report(page, "I write tests and report bugs.")
+    submit_report(page)
 
     with page.expect_download() as dl:
         page.get_by_role("button", name="Download result (.json)").click()
@@ -48,7 +55,9 @@ def test_export_json_then_compare_on_next_run(page: Page, tmp_path):
     page.reload()
     page.set_input_files("#previous-file", str(path))
     expect(page.get_by_text(f"Loaded: {path.name}")).to_be_visible()
-    submit_report(page, "I own the test strategy, mentor juniors and present to stakeholders.")
+    submit_report(
+        page, LONG + " I own the test strategy, mentor juniors and present to stakeholders."
+    )
     expect(page.get_by_test_id("comparison")).to_be_visible()
     expect(page.get_by_test_id("overall-change")).to_contain_text("→")
     assert page.locator("[data-change]").count() >= 6

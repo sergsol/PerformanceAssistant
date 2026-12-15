@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import pytest
 
+OK_TEXT = (
+    "I wrote the test strategy before any code, presented the contract-testing pattern "
+    "to three squads and caught breaking changes before staging."
+    " Two risk areas with zero coverage were identified and closed."
+)
+
 
 def test_api_assess_returns_valid_result(registered_client):
     resp = registered_client.post(
         "/api/assess",
-        json={"self_report": "I write automated tests and report bugs."},
+        json={"self_report": OK_TEXT},
     )
     assert resp.status_code == 200
     body = resp.json()
@@ -20,7 +26,7 @@ def test_core_judgment_execution_only_is_not_exceeds(registered_client):
     """The whole point: tests + bugs alone must never read as Exceeds."""
     resp = registered_client.post(
         "/api/assess",
-        json={"self_report": "I write tests and report bugs."},
+        json={"self_report": OK_TEXT},
     )
     body = resp.json()
     assert body["overall_band"] != "Exceeds"
@@ -108,7 +114,7 @@ def test_register_rejects_short_password(client):
 def test_history_persists_after_assess(registered_client):
     registered_client.post(
         "/api/assess",
-        json={"self_report": "I write tests and report bugs."},
+        json={"self_report": OK_TEXT},
     )
     resp = registered_client.get("/api/history")
     assert resp.status_code == 200
@@ -143,7 +149,7 @@ def test_data_isolation_between_users(client):
     )
     client.post(
         "/api/assess",
-        json={"self_report": "I write tests and report bugs."},
+        json={"self_report": OK_TEXT},
     )
 
     # User B registers fresh; their history must be empty (cannot see A's).
@@ -179,7 +185,7 @@ def test_data_isolation_between_users(client):
 def test_assess_works_without_an_account(client):
     resp = client.post(
         "/api/assess",
-        json={"self_report": "I run the roadmap.", "scorecard_role": "senior_prodm"},
+        json={"self_report": OK_TEXT, "scorecard_role": "senior_prodm"},
     )
     assert resp.status_code == 200
     names = [d["dimension"] for d in resp.json()["dimensions"]]
@@ -188,19 +194,19 @@ def test_assess_works_without_an_account(client):
 
 
 def test_anonymous_assess_defaults_to_senior_qa(client):
-    resp = client.post("/api/assess", json={"self_report": "I write tests and report bugs."})
+    resp = client.post("/api/assess", json={"self_report": OK_TEXT})
     assert resp.status_code == 200
     assert resp.json()["dimensions"][0]["dimension"] == "Technical execution & automation"
 
 
 def test_anonymous_assess_is_not_saved_anywhere(client):
-    client.post("/api/assess", json={"self_report": "I write tests.", "scorecard_role": "mid_qa"})
+    client.post("/api/assess", json={"self_report": OK_TEXT, "scorecard_role": "mid_qa"})
     # History is account-only and an anonymous caller has none.
     assert client.get("/api/history").status_code == 401
 
 
 def test_unknown_role_rejected(client):
-    resp = client.post("/api/assess", json={"self_report": "x", "scorecard_role": "wizard"})
+    resp = client.post("/api/assess", json={"self_report": OK_TEXT, "scorecard_role": "wizard"})
     assert resp.status_code == 422
 
 
@@ -217,7 +223,7 @@ def test_assess_is_rate_limited_per_client(monkeypatch):
 
     monkeypatch.setattr(get_settings(), "assess_rate_limit_per_hour", 2)
     limited = TestClient(create_app())
-    body = {"self_report": "I write tests."}
+    body = {"self_report": OK_TEXT}
     assert limited.post("/api/assess", json=body).status_code == 200
     assert limited.post("/api/assess", json=body).status_code == 200
     assert limited.post("/api/assess", json=body).status_code == 429
@@ -237,7 +243,7 @@ def _previous_payload(**over):
 
 
 def test_assess_without_previous_has_no_comparison(client):
-    resp = client.post("/api/assess", json={"self_report": "I write tests and report bugs."})
+    resp = client.post("/api/assess", json={"self_report": OK_TEXT})
     assert resp.status_code == 200
     assert resp.json()["comparison"] is None
 
@@ -245,7 +251,7 @@ def test_assess_without_previous_has_no_comparison(client):
 def test_assess_with_previous_returns_comparison(client):
     resp = client.post(
         "/api/assess",
-        json={"self_report": "I write tests.", "previous_result": _previous_payload()},
+        json={"self_report": OK_TEXT, "previous_result": _previous_payload()},
     )
     assert resp.status_code == 200
     cmp = resp.json()["comparison"]
@@ -266,7 +272,7 @@ def test_assess_with_previous_returns_comparison(client):
 def test_assess_rejects_malformed_previous(client, bad):
     resp = client.post(
         "/api/assess",
-        json={"self_report": "I test.", "previous_result": _previous_payload(**bad)},
+        json={"self_report": OK_TEXT, "previous_result": _previous_payload(**bad)},
     )
     assert resp.status_code == 422
 
@@ -281,7 +287,7 @@ def test_previous_result_is_not_persisted(client, registered_client):
     registered_client.post(
         "/api/assess",
         json={
-            "self_report": "I test.",
+            "self_report": OK_TEXT,
             "previous_result": _previous_payload(overall_summary=marker),
         },
     )
@@ -290,13 +296,30 @@ def test_previous_result_is_not_persisted(client, registered_client):
     assert all(marker not in r.result_json and marker not in r.self_report for r in rows)
 
 
-def test_short_self_report_returns_low_evidence_warning(client):
-    r = client.post("/api/assess", json={"self_report": "I write tests and report bugs."})
+def test_moderate_self_report_returns_low_evidence_warning(client):
+    r = client.post("/api/assess", json={"self_report": OK_TEXT})
     assert r.status_code == 200
     body = r.json()
     assert body["evidence_level"] == "low"
     assert body["input_too_short"] is True
-    assert body["input_words"] == 6
+    assert body["input_words"] == len(OK_TEXT.split())
+
+
+def test_self_report_below_hard_minimum_is_rejected_before_llm(client, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("LLM must not be called for too-short input")
+
+    monkeypatch.setattr("app.routes.api.assess", boom)
+    for text in ["I write tests and report bugs.", "   " + "a" * 100 + "   ", ""]:
+        r = client.post("/api/assess", json={"self_report": text})
+        assert r.status_code == 422, text
+    r = client.post("/api/assess", json={"self_report": "I write tests."})
+    assert "too short" in r.json()["detail"]
+
+
+def test_self_report_at_hard_minimum_is_accepted(client):
+    r = client.post("/api/assess", json={"self_report": "a" * 200})
+    assert r.status_code == 200
 
 
 def test_detailed_self_report_has_no_warning(client):

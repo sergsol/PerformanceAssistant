@@ -19,6 +19,8 @@ const BAND_COLOR: Record<string, string> = {
 
 // Recommended minimum so the model has something to grade (mirrors the server heuristic).
 const MIN_WORDS = 60
+// Hard minimum: the button stays disabled below this (mirrors ASSESS_MIN_SELF_REPORT_CHARS).
+const MIN_CHARS = 200
 const wordCount = (t: string) => t.trim().split(/\s+/).filter(Boolean).length
 
 export default function Assess() {
@@ -38,6 +40,8 @@ export default function Assess() {
 
   const tips = tipsFor(selection.scorecardKey)
   const words = wordCount(text)
+  const chars = text.trim().length
+  const tooShort = chars < MIN_CHARS
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -138,18 +142,20 @@ export default function Assess() {
             placeholder="Describe what you've been working on this performance cycle — include specific examples, numbers, and outcomes where you can."
             className="w-full border border-slate-300 rounded-lg px-3 py-3 text-base bg-white resize-y"
           />
-          <button disabled={loading || !text.trim()}
+          <button disabled={loading || tooShort}
             className="w-full sm:w-auto bg-slate-900 text-white rounded-lg px-6 py-3 text-base font-medium disabled:opacity-60">
             {loading ? 'Assessing…' : 'Get assessment'}
           </button>
         </form>
         <p data-testid="length-hint" id="length-hint"
-          className={`text-xs mt-2 ${words > 0 && words < MIN_WORDS ? 'text-amber-700' : 'text-slate-500'}`}>
-          {words === 0
-            ? `Aim for at least ${MIN_WORDS} words (a few paragraphs): what you did, how, and what changed as a result.`
-            : words < MIN_WORDS
-              ? `${words} words — a bit short. Add more examples and outcomes (aim for ${MIN_WORDS}+) for a more reliable assessment.`
-              : `${words} words — good amount of detail.`}
+          className={`text-xs mt-2 ${chars > 0 && (tooShort || words < MIN_WORDS) ? 'text-amber-700' : 'text-slate-500'}`}>
+          {chars === 0
+            ? `Write at least ${MIN_CHARS} characters (a few sentences, ideally ${MIN_WORDS}+ words): what you did, how, and what changed as a result.`
+            : tooShort
+              ? `${chars}/${MIN_CHARS} characters — add more detail to enable the assessment.`
+              : words < MIN_WORDS
+                ? `${words} words — you can submit, but more examples and outcomes (aim for ${MIN_WORDS}+) give a more reliable assessment.`
+                : `${words} words — good amount of detail.`}
         </p>
         <p className="text-xs text-slate-500 mt-2">
           🔒 Not stored: your text is sent to an AI model only to produce this result, and disappears when you close the page.{' '}
