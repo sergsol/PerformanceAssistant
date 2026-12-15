@@ -44,6 +44,18 @@ jobs:
 
   unit-and-api:
     runs-on: ubuntu-latest
+    # Real Postgres for the migration tests (jsonb, cascades differ from SQLite).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test" --health-interval 5s
+          --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +73,7 @@ jobs:
           LLM_PROVIDER: stub
           DATABASE_URL: sqlite:///./test.db
           SECRET_KEY: test-secret-ci
+          TEST_POSTGRES_URL: postgresql+psycopg://test:test@localhost:5432/test
         run: |
           pytest tests/unit tests/api -v --tb=short --no-header
 

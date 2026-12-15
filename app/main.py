@@ -10,7 +10,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.db.session import init_db
 from app.observability import (
     PROCESS_STARTED,
     init_sentry,
@@ -18,7 +17,7 @@ from app.observability import (
     log_event,
     setup_logging,
 )
-from app.routes import api, api_auth, api_history, api_profile
+from app.routes import api
 from app.services.ratelimit import DailyCap, RateLimiter
 from app.settings import get_settings
 
@@ -35,7 +34,6 @@ SENTRY_ON = init_sentry()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
     log_event(
         logging.getLogger("app"),
         "boot",
@@ -80,10 +78,6 @@ def create_app() -> FastAPI:
             response.headers["Cache-Control"] = "no-store"
         return response
 
-    if settings.enable_accounts:
-        app.include_router(api_auth.router)
-        app.include_router(api_profile.router)
-        app.include_router(api_history.router)
     app.include_router(api.router)
 
     if FRONTEND_DIST.is_dir():

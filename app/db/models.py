@@ -1,70 +1,97 @@
-"""Database models. Kept intentionally minimal.
+"""Database models for the optional signed-in tier.
 
-Privacy note: Profile stores only role context the AI needs (title/level/company/
-tech context) — no sensitive PII. This boundary is deliberate and is a QA/security
-signal worth stating in the README.
+Privacy boundary (deliberate): we store the email, sign-in identifiers, session
+tokens (hashed) and the results a paid user chose to save. We never store the
+self-assessment text, IP addresses, user agents, names or photos. The anonymous
+`/api/assess` path writes nothing.
 """
 
-from datetime import UTC, datetime
-from typing import Optional
+from __future__ import annotations
 
-from sqlmodel import Field, Relationship, SQLModel
+import uuid
+from datetime import UTC, date, datetime
+
+from sqlalchemy import JSON, Column, DateTime, Index, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlmodel import Field, SQLModel
 
 
 def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+def _ts(**kw) -> Column:
+    return Column(DateTime(timezone=True), **kw)
+
+
 class User(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    email: str = Field(index=True, unique=True)
-    password_hash: str
-    created_at: datetime = Field(default_factory=_utcnow)
+    __tablename__ = "users"
 
-    profile: Optional["Profile"] = Relationship(back_populates="user")
-    assessments: list["Assessment"] = Relationship(back_populates="user")
-    refresh_tokens: list["RefreshToken"] = Relationship(
-        back_populates="user", sa_relationship_kwargs={"cascade": "delete"}
-    )
-
-
-class Profile(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    user_id: int = Field(foreign_key="user.id", index=True, unique=True)
-    display_name: str
-    title: str = "Senior QA Engineer"
-    level: str = "Senior"
-    company: str | None = None
-    tech_context: str | None = None
-    scorecard_role: str = "senior_qa"
-
-    user: User | None = Relationship(back_populates="profile")
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    # Always stored lower-cased (see normalize_email) so the unique index is case-insensitive.
+    email: str = Field(index=True, unique=True, max_length=320)
+    plan: str = Field(default="free", max_length=32)
+    terms_version: str | None = Field(default=None, max_length=32)
+    created_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
+    last_login_at: datetime | None = Field(default=None, sa_column=_ts())
 
 
-class Assessment(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    user_id: int = Field(foreign_key="user.id", index=True)
-    self_report: str
-    result_json: str
-    overall_band: str
-    created_at: datetime = Field(default_factory=_utcnow)
+class Identity(SQLModel, table=True):
+    """One way of signing in. A user may have several (Google and email)."""
 
-    user: User | None = Relationship(back_populates="assessments")
+    __tablename__ = "identities"
+    __table_args__ = (UniqueConstraint("provider", "subject", name="uq_identity_provider_subject"),)
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
+    provider: str = Field(max_length=16)  # 'google' | 'email'
+    subject: str = Field(max_length=320)
+
+
+class MagicLink(SQLModel, table=True):
+    """Single-use email sign-in token. Only its hash is stored; lives 15 minutes."""
+
+    __tablename__ = "magic_links"
+
+    token_hash: str = Field(primary_key=True, max_length=64)
+    email: str = Field(index=True, max_length=320)
+    expires_at: datetime = Field(sa_column=_ts(nullable=False))
+    used_at: datetime | None = Field(default=None, sa_column=_ts())
 
 
 class RefreshToken(SQLModel, table=True):
-    """Server-side refresh tokens. Enables true logout + token revocation.
+    """Server-side refresh tokens, rotated on use; a family is revoked on reuse."""
 
-    Each login/issue issues one refresh token. Revoking it invalidates the
-    ability to get new access tokens — i.e. real logout from all devices
-    that used that token.
-    """
+    __tablename__ = "refresh_tokens"
 
-    id: int | None = Field(default=None, primary_key=True)
-    user_id: int = Field(foreign_key="user.id", index=True)
-    token_hash: str = Field(index=True, unique=True)  # hashed for storage
-    expires_at: datetime
-    revoked: bool = Field(default=False)
-    created_at: datetime = Field(default_factory=_utcnow)
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
+    family_id: uuid.UUID = Field(index=True)
+    token_hash: str = Field(unique=True, max_length=64)
+    expires_at: datetime = Field(sa_column=_ts(nullable=False))
+    revoked_at: datetime | None = Field(default=None, sa_column=_ts())
+    created_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
 
-    user: User | None = Relationship(back_populates="refresh_tokens")
+
+class Assessment(SQLModel, table=True):
+    """A result the user explicitly saved. Holds the result only, never the input text."""
+
+    __tablename__ = "assessments"
+    __table_args__ = (Index("ix_assessments_user_taken", "user_id", "taken_at"),)
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", ondelete="CASCADE")
+    taken_at: date
+    scorecard_role: str = Field(max_length=64)
+    overall_band: str = Field(max_length=16)
+    schema_version: int = Field(default=1)
+    result: dict = Field(
+        sa_column=Column(JSON().with_variant(JSONB(), "postgresql"), nullable=False)
+    )
+    source: str = Field(default="live", max_length=16)
+    label: str | None = Field(default=None, max_length=120)
+    created_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
+
+
+def normalize_email(email: str) -> str:
+    return email.strip().lower()

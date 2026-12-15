@@ -16,7 +16,7 @@ Writing tests and reporting bugs is solid *execution* — but for a Senior it's 
 
 **Flow (no account needed):** `Pick role & level` → `Self-assessment (with tips)` → `Result`
 
-Roles: Developer, QA, DevOps, Security, Product Owner, Product Manager, Project Manager, HR/People. The old login, profile and history screens were removed from the UI; the account API (`/api/auth`, `/api/profile`, `/api/history`) is still in the backend but unused by the app. `POST /api/assess` is anonymous and rate-limited per IP (`ASSESS_RATE_LIMIT_PER_HOUR`, default 20; `0` disables).
+Roles: Developer, QA, DevOps, Security, Product Owner, Product Manager, Project Manager, HR/People. The old password-based account stack was removed; the new signed-in tier (Google or email link, paid history) is being built behind `ENABLE_ACCOUNTS` (see `openspec/changes/accounts-with-history`). `POST /api/assess` is anonymous and rate-limited per IP (`ASSESS_RATE_LIMIT_PER_HOUR`, default 20; `0` disables).
 
 - **Profile** (read by the AI): name, title/level, company, tech context. Kept minimal — no sensitive PII. This is the privacy boundary: the model sees role context, not personal data.
 - **Assessment:** paste "what I did this cycle" — the AI already knows your level from the profile and grades against the right rubric.
@@ -47,9 +47,9 @@ Browser (HTMX + Alpine + Tailwind)
    │  POST /assess (form → HTML fragment)
    ▼
 FastAPI
-   ├─ routes/  auth · profile · web · api
-   ├─ auth/    JWT + bcrypt
-   ├─ db/      SQLModel: User · Profile · Assessment · RefreshToken
+   ├─ routes/  web · api
+   ├─ db/      models + Alembic migrations (signed-in tier, off by default)
+   ├─ db/      SQLModel: User · Identity · MagicLink · RefreshToken · Assessment (Alembic migrations)
    ├─ scorecard/  scorecard.yaml (data) + loader
    ├─ schemas/ AssessRequest · AssessResult (the AI contract)
    └─ services/
@@ -86,7 +86,7 @@ Chosen so that (a) you stay in **one language (Python)** end to end, (b) the **t
 | Language | **Python 3.12** | One language across app + tests |
 | Backend/API | **FastAPI** | Auto OpenAPI schema (feeds contract tests), async, industry-standard |
 | Frontend | **React + Vite + TypeScript + Tailwind** | Modern, type-safe, test-friendly |
-| Auth | **JWT (access + refresh tokens) + bcrypt** | Short-lived access tokens (15 min) + revocable refresh tokens (30 days) — real logout |
+| Auth | **Google + email magic link, no passwords** (planned, `ENABLE_ACCOUNTS`) | Sessions issued by FastAPI; see `openspec/changes/accounts-with-history` |
 | Persistence | **SQLModel + SQLite/Postgres** | Swappable with one URL change |
 | AI SDK | **Provider-agnostic wrapper** | Swap Gemini ↔ Groq via one interface |
 | Primary AI | **Google Gemini Flash (free tier)** | Free, current-gen frontier models, no credit card |
@@ -152,12 +152,8 @@ perfreviewbot/
 ├── app/
 │   ├── main.py              # FastAPI app + CORS
 │   ├── settings.py          # pydantic-settings: DB URL, LLM keys, token TTLs
-│   ├── auth/
-│   │   ├── security.py      # bcrypt via passlib
-│   │   ├── jwt.py           # access token creation/decode (short-lived JWT)
-│   │   └── refresh.py       # refresh token: create/hash/verify/revoke (server-side)
 │   ├── db/
-│   │   ├── models.py        # User, Profile, Assessment, RefreshToken (SQLModel)
+│   │   ├── models.py        # User, Identity, MagicLink, RefreshToken, Assessment (SQLModel); schema via `alembic upgrade head`
 │   │   └── session.py       # engine + session factory
 │   ├── scorecard/
 │   │   ├── scorecard.yaml   # all role/level rubrics (data, not code)

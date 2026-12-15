@@ -14,9 +14,9 @@ class Settings(BaseSettings):
 
     # --- Core ---
     app_name: str = "Performance Assistant"
-    secret_key: str = "dev-only-change-me"  # signs JWTs + sessions; MUST be overridden in prod
+    secret_key: str = "dev-only-change-me"  # signs session tokens; MUST be overridden in prod
     debug: bool = False
-    # Accounts/history are legacy and off by default: the public app stores nothing.
+    # Signed-in tier (accounts, paid history). Off by default: the public app stores nothing.
     enable_accounts: bool = False
     # Comma-separated browser origins allowed to call the API ('*' = any).
     cors_origins: str = "*"

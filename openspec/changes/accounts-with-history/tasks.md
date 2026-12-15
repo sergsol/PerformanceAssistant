@@ -2,11 +2,11 @@
 
 ## 1. Database foundation (PR 1)
 
-- [ ] 1.1 Add Alembic, switch off `create_all`, add migration run to the deploy step; verify `alembic upgrade head` and `downgrade base` pass on a clean Postgres
-- [ ] 1.2 Replace models with `users`, `identities`, `magic_links`, `refresh_tokens`, `assessments` (no passwords, no `self_report`); verify model/schema drift test is green
-- [ ] 1.3 Migration dropping legacy `profile`/`assessment` tables, guarded to abort if non-empty; verify with a seeded-table test
-- [ ] 1.4 Add Postgres service container to the CI workflow and a Pytest fixture using it; verify unit-and-api job passes in CI
-- [ ] 1.5 Add regression test: anonymous `/api/assess` leaves every table unchanged and logs no self-report text (`caplog`); verify it passes
+- [x] 1.1 Add Alembic, switch off `create_all`, add migration run to the deploy step; verify `alembic upgrade head` and `downgrade base` pass on a clean Postgres (the Render deploy step that runs it is added in phase 6, since the flag is off)
+- [x] 1.2 Replace models with `users`, `identities`, `magic_links`, `refresh_tokens`, `assessments` (no passwords, no `self_report`); verify model/schema drift test is green
+- [x] 1.3 Migration dropping legacy `profile`/`assessment` tables, guarded to abort if non-empty; verify with a seeded-table test
+- [x] 1.4 Add Postgres service container to the CI workflow and a Pytest fixture using it; verify unit-and-api job passes in CI
+- [x] 1.5 Add regression test: anonymous `/api/assess` leaves every table unchanged and logs no self-report text (`caplog`); verify it passes
 
 ## 2. Sign-in (PR 2)
 
