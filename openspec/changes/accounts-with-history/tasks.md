@@ -32,12 +32,20 @@
 - [ ] 4.2 Rewrite Privacy page and home note for two modes, sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
 - [ ] 4.3 Add `docs/compliance/` (including the request procedure) (processing record, sub-processor register, breach plan, retention); verify files exist and are linked from README
 
-## 5. Launch operations (PR 5)
+## 5. Company context (PR 5)
 
-- [ ] 5.1 Weekly encrypted `pg_dump` GitHub Action (public key only in repo); verify a dry run produces ciphertext
-- [ ] 5.2 Health check `SELECT 1` when accounts enabled; verify API test and wake-screen behavior
-- [ ] 5.3 Staging smoke test (Neon branch, mail stub): sign-in, save, delete; verify it runs green post-deploy
-- [ ] 5.4 Enable `ENABLE_ACCOUNTS` in production after owner sign-off; verify production smoke test and flag rollback
+- [ ] 5.1 `company_profiles` table and `/api/me/company` GET/PUT/DELETE, paid only; verify Pytest for 403 on free, size limit, IDOR
+- [ ] 5.2 Merge the profile into assessment context in the assessor; verify a unit test that the provider request contains it and the result names the context
+- [ ] 5.3 Add eval cases (startup vs enterprise, same text) and run them with a live key; verify the output differs sensibly and record results in evals/
+- [ ] 5.4 Frontend profile form on the account page; verify Playwright save, edit, clear
+- [ ] 5.5 Privacy page and compliance docs mention the stored profile; verify the key-phrase test
+
+## 6. Launch operations (PR 6)
+
+- [ ] 6.1 Weekly encrypted `pg_dump` GitHub Action (public key only in repo); verify a dry run produces ciphertext
+- [ ] 6.2 Health check `SELECT 1` when accounts enabled; verify API test and wake-screen behavior
+- [ ] 6.3 Staging smoke test (Neon branch, mail stub): sign-in, save, delete; verify it runs green post-deploy
+- [ ] 6.4 Enable `ENABLE_ACCOUNTS` in production after owner sign-off; verify production smoke test and flag rollback
 
 ## Workflow follow-up
 

@@ -27,6 +27,8 @@ Current state (observed): `app/` holds a disabled legacy stack (`app/auth/*`, `r
 9. **Neon Free, Frankfurt**; `/api/health` runs `SELECT 1` only when accounts are enabled, to warm the DB with the existing wake screen. Weekly `pg_dump` via GitHub Actions encrypted with an age public key (private key held only by the owner), kept 4 weeks.
 10. **No automatic deletion.** Erasure and access are manual admin commands (`python -m app.admin erase|dump <email>`) documented in `docs/compliance/`.
 
+11. **Company profile** is one row per user (`company_profiles`, text capped at 2000 chars, JSON for structured fields), loaded server-side from the session and merged into the existing `company` / `tech_context` request context for `/api/assess`. `/api/assess` itself still writes nothing. Prompt changes need eval cases (startup vs enterprise) before launch. Unlike results, this is stored free text, so the Privacy page must say so and the profile is part of manual access/erasure.
+
 ## Risks / Trade-offs
 
 - [Cold start of Neon adds to Render wake] → health check warms the DB; Starter plan on Render keeps API always on.

@@ -13,6 +13,7 @@ The free tier is stateless, so people cannot see how their self-assessments chan
 - **BREAKING (internal, never enabled in production):** remove the legacy password auth, `Profile`, and `Assessment.self_report` storage; the `/api/auth/*`, `/api/history`, `/api/profile` routes are replaced by the new API.
 - `POST /api/assess` stays stateless and writes nothing, for anonymous and signed-in callers alike.
 - Update the Privacy page and privacy spec to describe two modes: no account (nothing stored) and account (email and saved results only).
+- Paid plan also gets a company profile (size, stage, team structure, how performance is judged there, free text) that is sent to the AI as context so assessments fit the kind of company. It is stored content, editable and clearable by the user.
 - The anonymous tier remains free. A `plan` field and a single entitlements function gate history now, so Stripe can be added later without a model change.
 
 ## Capabilities
@@ -21,6 +22,8 @@ The free tier is stateless, so people cannot see how their self-assessments chan
 - `user-auth`: Google and magic-link sign-in, sessions, sign-out, rate limits, enumeration-safe responses.
 - `assessment-history`: saving, listing, editing, deleting and comparing saved results for paid accounts; size and count limits; what is and is not stored.
 - `account-data-rights`: how access and erasure requests are handled, retention statement, backups.
+
+- `company-context`: paid-only company profile and its use in assessments.
 
 ### Modified Capabilities
 - `privacy`: replace the "legacy accounts disabled" wording with the two-mode promise; storage inventory now includes browser storage for the pre-login draft and the session cookie; the anonymous no-write guarantee is kept and made testable.
