@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from app.schemas.compare import PreviousResult
+
 
 class AssessRequest(BaseModel):
     # These come from the stored profile at assess time, but the API also
@@ -17,4 +19,8 @@ class AssessRequest(BaseModel):
         min_length=1,
         description="What the person has been doing this cycle.",
         examples=["I write automated UI and API tests and report bugs."],
+    )
+    previous: PreviousResult | None = Field(
+        default=None,
+        description="Optional result the user uploaded from an earlier run. In memory only.",
     )
