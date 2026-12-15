@@ -17,6 +17,14 @@ from app.schemas.result import AssessResult
 from app.scorecard.loader import load_scorecard
 from app.services.llm.base import LLMClient
 
+# Length heuristic: below this many words a self-report cannot cover a whole cycle.
+MIN_WORDS_ADEQUATE = 60
+
+
+def count_words(text: str) -> int:
+    return len(text.split())
+
+
 _SYSTEM = """You are a calibrated performance-review assistant.
 You grade a person's self-reported work for one review cycle against a leveling
 scorecard for their specific role and return a strict JSON verdict.
@@ -48,6 +56,16 @@ Rules you must follow:
   evidence for strategy/ownership AND business impact) — reuse it in each; do not
   assign each statement to only one dimension.
 - Do not inflate. Impressive-sounding but shallow work is still "Meets" at best.
+- Do NOT fabricate ratings. If the self-report says nothing (or too little) about a
+  dimension, set "insufficient_evidence": true for it, leave evidence empty, and use
+  "Below" only as a placeholder band; in "gap" say what the person should add.
+  Absence of information is not the same as absence of the activity.
+- If the whole self-report is too short or vague for a reliable verdict (roughly a couple
+  of short paragraphs or less, few concrete examples, no outcomes), set
+  "evidence_level": "low" and explain in "evidence_note" what detail to add. Keep the
+  overall band cautious in that case. Otherwise "evidence_level": "adequate".
+- Write all free-text fields (summary, evidence, gaps, recommendations, evidence_note) in
+  the same language as the self-report.
 - Return ONLY JSON matching the required schema. No prose, no markdown fences."""
 
 
@@ -63,12 +81,15 @@ def build_prompt(req: AssessRequest, role: str = "senior_qa") -> tuple[str, str]
         "overall_band": "Below|Meets|Exceeds",
         "overall_summary": "string",
         "trending": "Below|null",
+        "evidence_level": "low|adequate",
+        "evidence_note": "string|null",
         "dimensions": [
             {
                 "dimension": "string",
                 "band": "Below|Meets|Exceeds",
                 "evidence": ["string"],
                 "gap": "string|null",
+                "insufficient_evidence": "true|false",
             }
         ],
         "recommendations": ["string"],
@@ -131,4 +152,19 @@ def assess(
 ) -> AssessResult:
     system, user = build_prompt(req, role)
     raw = client.complete_json(system, user, temperature=temperature)
-    return parse_result(raw)
+    result = parse_result(raw)
+    return apply_input_check(result, req.self_report)
+
+
+def apply_input_check(result: AssessResult, self_report: str) -> AssessResult:
+    """Combine the model's evidence flag with a cheap, deterministic length check.
+
+    The model can miss that an input is thin, so the heuristic is a floor: a very
+    short report is always flagged 'low', whatever the model said.
+    """
+    words = count_words(self_report)
+    result.input_words = words
+    if words < MIN_WORDS_ADEQUATE:
+        result.input_too_short = True
+        result.evidence_level = "low"
+    return result

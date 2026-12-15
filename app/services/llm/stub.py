@@ -63,6 +63,8 @@ class StubClient:
             "overall_band": "Meets",
             "overall_summary": "Stubbed assessment for testing.",
             "trending": "Below",
+            "evidence_level": "low" if len(report_section.split()) < 60 else "adequate",
+            "evidence_note": "Stub: add more detail." if len(report_section.split()) < 60 else None,
             "dimensions": dims,
             "recommendations": [
                 "Own the test strategy for one feature end to end.",
