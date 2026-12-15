@@ -9,6 +9,11 @@ import os
 # Force test config BEFORE app modules import settings.
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 os.environ["LLM_PROVIDER"] = "stub"
+# Signed-in tier on, with exact CORS origins and the in-memory mail outbox.
+os.environ["ENABLE_ACCOUNTS"] = "true"
+os.environ["APP_ENV"] = "test"
+os.environ["CORS_ORIGINS"] = "http://localhost:5173"
+os.environ["FRONTEND_URL"] = "http://localhost:5173"
 
 import pytest
 from fastapi.testclient import TestClient

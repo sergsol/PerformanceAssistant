@@ -57,7 +57,7 @@ class AssessInput(BaseModel):
     )
 
 
-def _client_ip(request: Request) -> str:
+def client_ip(request: Request) -> str:
     # The first entries are client-controlled (spoofable). The reverse proxy appends
     # the real peer, so count from the right.
     forwarded = request.headers.get("x-forwarded-for")
@@ -71,7 +71,7 @@ def _client_ip(request: Request) -> str:
 
 def _check_rate_limit(request: Request) -> None:
     limiter: RateLimiter | None = getattr(request.app.state, "assess_limiter", None)
-    if limiter is not None and not limiter.allow(_client_ip(request)):
+    if limiter is not None and not limiter.allow(client_ip(request)):
         raise HTTPException(
             status_code=429, detail="Too many assessments from your network. Try again later."
         )

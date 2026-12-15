@@ -10,13 +10,13 @@
 
 ## 2. Sign-in (PR 2)
 
-- [ ] 2.1 Mail interface with in-memory stub and Scaleway implementation; test-only outbox endpoint under `APP_ENV=test`; verify a test that the endpoint is absent otherwise
-- [ ] 2.2 Magic link request/verify with hashed single-use 15-minute tokens, enumeration-safe 202 and 5/hour limits; verify Pytest cases for reuse, expiry, limits and identical responses
-- [ ] 2.3 Google ID-token endpoint with dependency-overridable verifier; verify Pytest for wrong `aud`, expiry, unverified email
-- [ ] 2.4 Sessions: access JWT, rotating refresh cookie, family revocation, logout, CORS origin list and Origin check; verify Pytest for refresh reuse and CSRF-style requests
-- [ ] 2.5 Remove legacy auth/history/profile routes and password code; verify `/api/auth/login` is 404 and ruff passes
-- [ ] 2.6 Frontend sign-in dialog and confirm page (Google button, email form); verify Playwright magic-link flow using the mail stub and Google via `page.route`
-- [ ] 2.7 Update `.env.example`, README and docs with new variables (names only, no values); verify docs list every new setting
+- [x] 2.1 Mail interface with in-memory stub and Scaleway implementation; test-only outbox endpoint under `APP_ENV=test`; verify a test that the endpoint is absent otherwise
+- [x] 2.2 Magic link request/verify with hashed single-use 15-minute tokens, enumeration-safe 202 and 5/hour limits; verify Pytest cases for reuse, expiry, limits and identical responses
+- [x] 2.3 Google ID-token endpoint with dependency-overridable verifier; verify Pytest for wrong `aud`, expiry, unverified email
+- [x] 2.4 Sessions: access JWT, rotating refresh cookie, family revocation, logout, CORS origin list and Origin check; verify Pytest for refresh reuse and CSRF-style requests
+- [x] 2.5 Remove legacy auth/history/profile routes and password code; verify `/api/auth/login` is 404 and ruff passes
+- [x] 2.6 Frontend sign-in dialog and confirm page (Google button, email form); verify Playwright magic-link flow using the mail stub and Google via `page.route`
+- [x] 2.7 Update `.env.example`, README and docs with new variables (names only, no values); verify docs list every new setting
 
 ## 3. History (PR 3)
 
@@ -29,7 +29,7 @@
 ## 4. Data rights and privacy (PR 4)
 
 - [ ] 4.1 Admin commands `erase <email>` and `dump <email>`; verify Pytest cascade removal across all tables and dump containing only that user's data
-- [ ] 4.2 Rewrite Privacy page and home note for two modes, sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
+- [ ] 4.2 Rewrite Privacy page and home note for two modes (including the `pa_signed_in` browser marker and the refresh cookie), sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
 - [ ] 4.3 Add `docs/compliance/` (including the request procedure) (processing record, sub-processor register, breach plan, retention); verify files exist and are linked from README
 
 ## 5. Company context (PR 5)

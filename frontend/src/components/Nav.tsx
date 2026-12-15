@@ -1,10 +1,13 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useSelection } from '../context/SelectionContext'
 import { findRole } from '../data/roles'
+import { ACCOUNTS_ENABLED } from '../api/auth'
+import { useAuth } from '../context/AuthContext'
 
 export default function Nav() {
   const { pathname } = useLocation()
   const { selection } = useSelection()
+  const { user, loading, signOut } = useAuth()
   const role = selection ? findRole(selection.scorecardKey) : null
 
   return (
@@ -19,6 +22,12 @@ export default function Nav() {
         )}
         <Link to="/feedback" data-testid="nav-feedback"
           className={`${role && pathname !== '/' ? '' : 'ml-auto '}text-slate-500 hover:text-slate-900`}>Feedback</Link>
+        {ACCOUNTS_ENABLED && !loading && (user ? (
+          <button onClick={() => void signOut()} data-testid="nav-signout"
+            className="text-slate-500 hover:text-slate-900" title={user.email}>Sign out</button>
+        ) : (
+          <Link to="/signin" data-testid="nav-signin" className="text-slate-500 hover:text-slate-900">Sign in</Link>
+        ))}
       </div>
     </nav>
   )

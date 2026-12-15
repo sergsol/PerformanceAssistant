@@ -118,7 +118,7 @@ jobs:
         run: |
           cd frontend
           npm ci
-          npm run build
+          VITE_ACCOUNTS=true npm run build
 
       - name: Start the app (stubbed LLM)
         env:
@@ -126,6 +126,11 @@ jobs:
           ASSESS_RATE_LIMIT_PER_HOUR: "0"
           DATABASE_URL: sqlite:///./test.db
           SECRET_KEY: test-secret-ci
+          # Signed-in tier on, with the in-memory mail outbox (tests only).
+          ENABLE_ACCOUNTS: "true"
+          APP_ENV: test
+          CORS_ORIGINS: http://localhost:8000
+          FRONTEND_URL: http://localhost:8000
         run: |
           uvicorn app.main:app --host 0.0.0.0 --port 8000 &
           APP_PID=$!

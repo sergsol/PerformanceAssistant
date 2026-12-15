@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.auth.mail import build_mailer
 from app.observability import (
     PROCESS_STARTED,
     init_sentry,
@@ -17,7 +18,7 @@ from app.observability import (
     log_event,
     setup_logging,
 )
-from app.routes import api
+from app.routes import api, api_auth
 from app.services.ratelimit import DailyCap, RateLimiter
 from app.settings import get_settings
 
@@ -56,12 +57,16 @@ def create_app() -> FastAPI:
     )
     app.state.assess_limiter = RateLimiter(settings.assess_rate_limit_per_hour)
     app.state.daily_cap = DailyCap(settings.assess_daily_cap)
+    app.state.mailer = build_mailer(settings)
+    app.state.magic_limiter = RateLimiter(settings.magic_link_limit_per_hour)
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()] or ["*"]
-    # No cookies are used, so credentials are never needed.
+    if settings.enable_accounts and "*" in origins:
+        raise RuntimeError("CORS_ORIGINS must list exact origins when ENABLE_ACCOUNTS is true")
+    # Cookies (the refresh token) are used only when accounts are enabled.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
-        allow_credentials=False,
+        allow_credentials=settings.enable_accounts,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
     )
@@ -78,6 +83,10 @@ def create_app() -> FastAPI:
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    if settings.enable_accounts:
+        app.include_router(api_auth.router)
+        if settings.app_env == "test":
+            app.include_router(api_auth.test_router)
     app.include_router(api.router)
 
     if FRONTEND_DIST.is_dir():
