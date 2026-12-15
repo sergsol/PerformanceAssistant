@@ -98,6 +98,13 @@ def api_assess(
             detail="Self-assessment is too long "
             f"(max {settings.assess_max_self_report_chars} characters).",
         )
+    if len(body.self_report.strip()) < settings.assess_min_self_report_chars:
+        raise HTTPException(
+            status_code=422,
+            detail="Self-assessment is too short to assess "
+            f"(min {settings.assess_min_self_report_chars} characters). "
+            "Describe your work in a few sentences with examples and outcomes.",
+        )
     _check_rate_limit(request)
 
     profile = None
