@@ -219,3 +219,21 @@ def test_assess_is_rate_limited_per_client(monkeypatch):
     assert limited.post("/api/assess", json=body).status_code == 200
     assert limited.post("/api/assess", json=body).status_code == 200
     assert limited.post("/api/assess", json=body).status_code == 429
+
+
+def test_short_self_report_returns_low_evidence_warning(client):
+    r = client.post("/api/assess", json={"self_report": "I write tests and report bugs."})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["evidence_level"] == "low"
+    assert body["input_too_short"] is True
+    assert body["input_words"] == 6
+
+
+def test_detailed_self_report_has_no_warning(client):
+    text = " ".join(["I designed the risk-based test strategy and presented metrics."] * 12)
+    r = client.post("/api/assess", json={"self_report": text})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["evidence_level"] == "adequate"
+    assert body["input_too_short"] is False

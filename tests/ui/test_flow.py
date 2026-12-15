@@ -232,3 +232,40 @@ def test_analytics_off_by_default_makes_no_third_party_requests(page: Page):
     assert not [u for u in external if "umami" in u or "plausible" in u]
     page.goto(f"{BASE}/privacy")
     expect(page.get_by_test_id("privacy-page")).to_contain_text("no analytics")
+
+
+LONG_REPORT = " ".join(
+    ["I designed the risk-based test strategy for payments and presented the metrics."] * 8
+)
+
+
+def _to_assess(page: Page) -> None:
+    page.goto(BASE)
+    pick_role(page, "QA Engineer", "Senior QA Engineer")
+    page.wait_for_selector("textarea[name=self_report]")
+
+
+def test_length_hint_updates_while_typing(page: Page):
+    _to_assess(page)
+    hint = page.get_by_test_id("length-hint")
+    expect(hint).to_contain_text("at least 60 words")
+    page.fill("textarea[name=self_report]", "I write tests and report bugs.")
+    expect(hint).to_contain_text("6 words")
+    expect(hint).to_contain_text("a bit short")
+    page.fill("textarea[name=self_report]", LONG_REPORT)
+    expect(hint).to_contain_text("good amount of detail")
+
+
+def test_short_self_report_shows_low_evidence_warning(page: Page):
+    _to_assess(page)
+    submit_report(page, "I write tests and report bugs.")
+    warning = page.get_by_test_id("low-evidence-warning")
+    expect(warning).to_be_visible()
+    expect(warning).to_contain_text("Not enough information")
+    expect(warning).to_contain_text("6 words")
+
+
+def test_detailed_self_report_has_no_warning(page: Page):
+    _to_assess(page)
+    submit_report(page, LONG_REPORT)
+    expect(page.get_by_test_id("low-evidence-warning")).to_have_count(0)

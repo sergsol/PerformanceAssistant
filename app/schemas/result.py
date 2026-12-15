@@ -5,6 +5,7 @@ AssessResult; anything that doesn't fit is a failure the tests will catch.
 from __future__ import annotations
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -27,6 +28,12 @@ class DimensionScore(BaseModel):
         default=None,
         description="What is missing to reach the next band, if not already Exceeds.",
     )
+    insufficient_evidence: bool = Field(
+        default=False,
+        description="True when the self-report says too little about this dimension to "
+        "grade it. The band is then only a placeholder and the UI shows 'not enough "
+        "evidence' instead of a rating.",
+    )
 
 
 class AssessResult(BaseModel):
@@ -41,4 +48,20 @@ class AssessResult(BaseModel):
     recommendations: list[str] = Field(
         default_factory=list,
         description="Concrete actions to move up a band.",
+    )
+    evidence_level: Literal["low", "adequate"] = Field(
+        default="adequate",
+        description="'low' when the self-report is too thin for a reliable verdict.",
+    )
+    evidence_note: str | None = Field(
+        default=None,
+        description="When evidence_level is 'low': one or two sentences saying what kind "
+        "of detail is missing, in the language of the self-report.",
+    )
+    input_words: int | None = Field(
+        default=None, description="Word count of the self-report (set by the server)."
+    )
+    input_too_short: bool = Field(
+        default=False,
+        description="Set by the server's length heuristic, independent of the LLM.",
     )
