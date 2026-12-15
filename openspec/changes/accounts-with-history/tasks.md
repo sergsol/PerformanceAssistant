@@ -1,0 +1,46 @@
+# Tasks
+
+## 1. Database foundation (PR 1)
+
+- [ ] 1.1 Add Alembic, switch off `create_all`, add migration run to the deploy step; verify `alembic upgrade head` and `downgrade base` pass on a clean Postgres
+- [ ] 1.2 Replace models with `users`, `identities`, `magic_links`, `refresh_tokens`, `assessments` (no passwords, no `self_report`); verify model/schema drift test is green
+- [ ] 1.3 Migration dropping legacy `profile`/`assessment` tables, guarded to abort if non-empty; verify with a seeded-table test
+- [ ] 1.4 Add Postgres service container to the CI workflow and a Pytest fixture using it; verify unit-and-api job passes in CI
+- [ ] 1.5 Add regression test: anonymous `/api/assess` leaves every table unchanged and logs no self-report text (`caplog`); verify it passes
+
+## 2. Sign-in (PR 2)
+
+- [ ] 2.1 Mail interface with in-memory stub and Scaleway implementation; test-only outbox endpoint under `APP_ENV=test`; verify a test that the endpoint is absent otherwise
+- [ ] 2.2 Magic link request/verify with hashed single-use 15-minute tokens, enumeration-safe 202 and 5/hour limits; verify Pytest cases for reuse, expiry, limits and identical responses
+- [ ] 2.3 Google ID-token endpoint with dependency-overridable verifier; verify Pytest for wrong `aud`, expiry, unverified email
+- [ ] 2.4 Sessions: access JWT, rotating refresh cookie, family revocation, logout, CORS origin list and Origin check; verify Pytest for refresh reuse and CSRF-style requests
+- [ ] 2.5 Remove legacy auth/history/profile routes and password code; verify `/api/auth/login` is 404 and ruff passes
+- [ ] 2.6 Frontend sign-in dialog and confirm page (Google button, email form); verify Playwright magic-link flow using the mail stub and Google via `page.route`
+- [ ] 2.7 Update `.env.example`, README and docs with new variables (names only, no values); verify docs list every new setting
+
+## 3. History (PR 3)
+
+- [ ] 3.1 `/api/me`, `/api/me/assessments` CRUD with schema validation, 32 KB and 200-record limits; verify Pytest for limits and validation
+- [ ] 3.2 Parameterized IDOR test over every `/api/me/*` route; verify other users' ids return 404
+- [ ] 3.3 Import endpoint reusing the export-file validator; verify valid and invalid file tests
+- [ ] 3.4 Frontend: Save button, local-storage draft across sign-in (1 hour), history page with trend chart and compare, `previous_result` from latest record; verify Playwright end-to-end sign-in, save, chart, compare
+- [ ] 3.5 Playwright: free path leaves local storage, cookies and `/api/me` calls untouched; verify network assertions pass
+
+## 4. Data rights and privacy (PR 4)
+
+- [ ] 4.1 `GET /api/me/export` and `DELETE /api/me` with fresh-login check; verify Pytest cascade-delete across all tables and export containing only own data
+- [ ] 4.2 Inactive-account job with 23-month warning and 24-month deletion; verify Pytest with frozen time
+- [ ] 4.3 Frontend export and delete controls; verify Playwright deletes the account and returns to the home page
+- [ ] 4.4 Rewrite Privacy page and home note for two modes, sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
+- [ ] 4.5 Add `docs/compliance/` (processing record, sub-processor register, breach plan, retention); verify files exist and are linked from README
+
+## 5. Launch operations (PR 5)
+
+- [ ] 5.1 Weekly encrypted `pg_dump` GitHub Action (public key only in repo); verify a dry run produces ciphertext
+- [ ] 5.2 Health check `SELECT 1` when accounts enabled; verify API test and wake-screen behavior
+- [ ] 5.3 Staging smoke test (Neon branch, mail stub): sign-in, save, delete; verify it runs green post-deploy
+- [ ] 5.4 Enable `ENABLE_ACCOUNTS` in production after owner sign-off; verify production smoke test and flag rollback
+
+## Workflow follow-up
+
+- Archive the change after the final PR merges.
