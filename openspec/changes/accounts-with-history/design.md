@@ -31,6 +31,8 @@ Current state (observed): `app/` holds a disabled legacy stack (`app/auth/*`, `r
 
 12. **Achievements** live in `achievements(user_id, occurred_on, text, dimension, impact)`; insertion happens client-side by copying text into the form, so `/api/assess` stays stateless and the server never learns which entries were used. The prompt cadence (30 days, dismissal) is kept in the user row or local storage, not in logs. Example answers are static content reviewed with the scorecard authors. This is the most privacy-sensitive stored text, so it ships after the launch of history, with the consent step and Privacy page text first.
 
+13. **Growth area = growth plan + achievements, one UI.** Tables `growth_goals(user_id, dimension, target_level, text, status)` plus `achievements`; the gap view is computed from the latest saved assessment and entries, not stored. Suggestions are generated on button press by a separate endpoint that sends only the chosen result and entries to the AI provider; it writes nothing. Both pieces ship together in phase 6.
+
 ## Risks / Trade-offs
 
 - [Cold start of Neon adds to Render wake] → health check warms the DB; Starter plan on Render keeps API always on.

@@ -14,7 +14,7 @@ The free tier is stateless, so people cannot see how their self-assessments chan
 - `POST /api/assess` stays stateless and writes nothing, for anonymous and signed-in callers alike.
 - Update the Privacy page and privacy spec to describe two modes: no account (nothing stored) and account (email and saved results only).
 - Paid plan also gets a company profile (size, stage, team structure, how performance is judged there, free text) that is sent to the AI as context so assessments fit the kind of company. It is stored content, editable and clearable by the user.
-- Paid plan also gets an achievements log: dated entries, a periodic guided prompt with examples and questions, and one-click insertion of chosen entries into the self-assessment. Stored text with explicit opt-in.
+- Paid plan also gets a growth area: a growth plan (target level, per-dimension gaps, next steps) fed by an achievements log that pushes users to record business impact (time saved, defects reduced, cycle time) and not just activity. The log: dated entries, a periodic guided prompt with examples and questions, and one-click insertion of chosen entries into the self-assessment. Stored text with explicit opt-in.
 - The anonymous tier remains free. A `plan` field and a single entitlements function gate history now, so Stripe can be added later without a model change.
 
 ## Capabilities
@@ -24,6 +24,7 @@ The free tier is stateless, so people cannot see how their self-assessments chan
 - `assessment-history`: saving, listing, editing, deleting and comparing saved results for paid accounts; size and count limits; what is and is not stored.
 - `account-data-rights`: how access and erasure requests are handled, retention statement, backups.
 
+- `growth-plan`: paid-only target level, per-dimension gaps with achievements as evidence, adoptable next steps.
 - `achievements-log`: paid-only log of accomplishments, guided prompt, insertion into the self-assessment.
 - `company-context`: paid-only company profile and its use in assessments.
 

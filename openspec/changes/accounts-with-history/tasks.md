@@ -40,13 +40,17 @@
 - [ ] 5.4 Frontend profile form on the account page; verify Playwright save, edit, clear
 - [ ] 5.5 Privacy page and compliance docs mention the stored profile; verify the key-phrase test
 
-## 6. Achievements log (PR 6)
+## 6. Growth area: achievements and growth plan (PR 6)
 
 - [ ] 6.1 `achievements` table and `/api/me/achievements` CRUD, paid only, 1000-char limit; verify Pytest for 403 on free, IDOR 404 and limits
 - [ ] 6.2 Consent step and opt-in flag; verify entries cannot be saved before consent
 - [ ] 6.3 Frontend timeline, entry form with example text, guided prompt popup (30-day cadence, dismissible); verify Playwright for show, dismiss and no repeat
 - [ ] 6.4 Insert selected entries into the self-assessment field client-side; verify Playwright that nothing is sent until submit and `/api/assess` stays stateless
-- [ ] 6.5 Privacy page and compliance docs cover stored entries; verify the key-phrase test
+- [ ] 6.5 Impact hint on entries (activity vs outcome, example rewrites); verify Playwright that saving without impact works and shows the hint
+- [ ] 6.6 `growth_goals` table, `/api/me/growth` (target level, goals), gap view computed from latest assessment and entries; verify Pytest for 403 on free, IDOR and gap computation
+- [ ] 6.7 Suggested-steps endpoint (button-triggered, stateless, sends only chosen result and entries); verify a no-write regression test and an eval case
+- [ ] 6.8 Frontend growth page combining gaps, evidence, goals and progress; verify Playwright end to end
+- [ ] 6.9 Privacy page and compliance docs cover stored entries; verify the key-phrase test
 
 ## 7. Launch operations (PR 7)
 
