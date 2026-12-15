@@ -1,0 +1,30 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  PerformanceAssistant (PerfReviewBot): AI self-assessment coaching tool. Users pick a role and
+  level, describe their review cycle, and get Below/Meets/Exceeds per scorecard dimension.
+  Not an HR system. See PROJECT.md and README.md for the product background.
+
+  Stack: FastAPI + SQLModel backend (app/), React + Vite + Tailwind frontend (frontend/),
+  scorecards in app/scorecard/*.yaml. LLM providers: OpenAI (primary) or Gemini
+  (gemini-2.5-flash), selected by LLM_PROVIDER; `stub` for tests.
+
+  Deploy: Render, Frankfurt. Backend web service (Docker) at api.performcompass.com and
+  static frontend at performcompass.com (also topperformer.onrender.com). Frontend build vars
+  (VITE_API_URL, VITE_FEEDBACK_*, VITE_ANALYTICS_*) live on the static site; backend vars
+  (DATABASE_URL, SECRET_KEY, LLM_PROVIDER, OPENAI_API_KEY, GEMINI_MODEL) on the backend.
+  The static site needs a rewrite rule /* -> /index.html.
+
+  Constraints:
+  - Never ask for, print or commit secrets; keep them out of git (.env is not committed).
+  - The public app stores no user content; any change touching input, logging or analytics
+    must preserve that and update the Privacy page.
+  - Tests are Python: Pytest for unit/API, Playwright (pytest-playwright) for UI. Add or
+    update tests for every behaviour change; evals cover the non-deterministic AI behaviour.
+
+rules:
+  specs:
+    - Describe observable behaviour, not implementation; reference config names where relevant.
+  tasks:
+    - Include the Pytest/Playwright tests to add or update as explicit tasks.

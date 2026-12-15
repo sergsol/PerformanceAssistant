@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 OK_TEXT = (
     "I wrote the test strategy before any code, presented the contract-testing pattern "
     "to three squads and caught breaking changes before staging."
@@ -228,6 +230,73 @@ def test_assess_is_rate_limited_per_client(monkeypatch):
     assert limited.post("/api/assess", json=body).status_code == 200
     assert limited.post("/api/assess", json=body).status_code == 200
     assert limited.post("/api/assess", json=body).status_code == 429
+
+
+# --- export / compare with a previous result (stateless) ---------------------
+
+
+def _previous_payload(**over):
+    base = {
+        "overall_band": "Below",
+        "overall_summary": "before",
+        "dimensions": [{"dimension": "Core judgment", "band": "Below", "evidence": [], "gap": "x"}],
+        "recommendations": ["Do a thing"],
+    }
+    return {**base, **over}
+
+
+def test_assess_without_previous_has_no_comparison(client):
+    resp = client.post("/api/assess", json={"self_report": OK_TEXT})
+    assert resp.status_code == 200
+    assert resp.json()["comparison"] is None
+
+
+def test_assess_with_previous_returns_comparison(client):
+    resp = client.post(
+        "/api/assess",
+        json={"self_report": OK_TEXT, "previous_result": _previous_payload()},
+    )
+    assert resp.status_code == 200
+    cmp = resp.json()["comparison"]
+    assert cmp["overall_previous"] == "Below"
+    assert len(cmp["dimensions"]) >= 1
+    assert "Do a thing" in cmp["dropped_recommendations"]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"overall_band": "Superb"},
+        {"overall_summary": "x" * 5000},
+        {"recommendations": ["r"] * 100},
+        {"dimensions": "nope"},
+    ],
+)
+def test_assess_rejects_malformed_previous(client, bad):
+    resp = client.post(
+        "/api/assess",
+        json={"self_report": OK_TEXT, "previous_result": _previous_payload(**bad)},
+    )
+    assert resp.status_code == 422
+
+
+def test_previous_result_is_not_persisted(client, registered_client):
+    from sqlmodel import Session, select
+
+    from app.db.models import Assessment
+    from app.db.session import engine
+
+    marker = "UNIQUE-MARKER-9f3a"
+    registered_client.post(
+        "/api/assess",
+        json={
+            "self_report": OK_TEXT,
+            "previous_result": _previous_payload(overall_summary=marker),
+        },
+    )
+    with Session(engine) as s:
+        rows = s.exec(select(Assessment)).all()
+    assert all(marker not in r.result_json and marker not in r.self_report for r in rows)
 
 
 def test_moderate_self_report_returns_low_evidence_warning(client):
