@@ -4,13 +4,9 @@ import hmac
 import logging
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlmodel import Session, select
 
-from app.auth.deps import get_current_user
-from app.db.models import Assessment, Profile, User
-from app.db.session import get_session
 from app.observability import metrics
 from app.schemas.compare import AssessResponse, PreviousResult
 from app.schemas.request import AssessRequest
@@ -50,8 +46,7 @@ class AssessInput(BaseModel):
     self_report: str = Field(min_length=1)
     scorecard_role: str | None = Field(
         default=None,
-        description="Scorecard key such as 'senior_qa' or 'mid_devops'. Defaults to the "
-        "signed-in user's profile role if there is one, otherwise 'senior_qa'.",
+        description="Scorecard key such as 'senior_qa' or 'mid_devops'. Defaults to 'senior_qa'.",
     )
     company: str | None = Field(default=None, max_length=200)
     tech_context: str | None = Field(default=None, max_length=300)
@@ -62,7 +57,7 @@ class AssessInput(BaseModel):
     )
 
 
-def _client_ip(request: Request) -> str:
+def client_ip(request: Request) -> str:
     # The first entries are client-controlled (spoofable). The reverse proxy appends
     # the real peer, so count from the right.
     forwarded = request.headers.get("x-forwarded-for")
@@ -76,7 +71,7 @@ def _client_ip(request: Request) -> str:
 
 def _check_rate_limit(request: Request) -> None:
     limiter: RateLimiter | None = getattr(request.app.state, "assess_limiter", None)
-    if limiter is not None and not limiter.allow(_client_ip(request)):
+    if limiter is not None and not limiter.allow(client_ip(request)):
         raise HTTPException(
             status_code=429, detail="Too many assessments from your network. Try again later."
         )
@@ -92,11 +87,9 @@ def _check_rate_limit(request: Request) -> None:
 def api_assess(
     body: AssessInput,
     request: Request,
-    user: User | None = Depends(get_current_user),
-    session: Session = Depends(get_session),
 ):
-    """No account required. If a (legacy) signed-in user calls this, the result is
-    also saved to their history, as before."""
+    """No account required, and nothing is ever written: the result is returned and forgotten.
+    Saving to history is a separate, explicit call for paid accounts."""
     settings = get_settings()
     if len(body.self_report) > settings.assess_max_self_report_chars:
         raise HTTPException(
@@ -113,10 +106,7 @@ def api_assess(
         )
     _check_rate_limit(request)
 
-    profile = None
-    if user is not None:
-        profile = session.exec(select(Profile).where(Profile.user_id == user.id)).first()
-    role = body.scorecard_role or (profile.scorecard_role if profile else "senior_qa")
+    role = body.scorecard_role or "senior_qa"
     try:
         card = load_scorecard(role)
     except KeyError:
@@ -126,8 +116,8 @@ def api_assess(
         scorecard_role=role,
         title=card["role"],
         level=card["level"],
-        company=body.company or (profile.company if profile else None),
-        tech_context=body.tech_context or (profile.tech_context if profile else None),
+        company=body.company,
+        tech_context=body.tech_context,
         self_report=body.self_report,
         previous=body.previous_result,
     )
@@ -148,16 +138,6 @@ def api_assess(
             detail="Something went wrong while generating your assessment. Please try again.",
         ) from None
 
-    if user is not None:
-        session.add(
-            Assessment(
-                user_id=user.id,
-                self_report=body.self_report,
-                result_json=result.model_dump_json(),
-                overall_band=result.overall_band.value,
-            )
-        )
-        session.commit()
     response = AssessResponse(**result.model_dump())
     if body.previous_result is not None:
         response.comparison = compare_results(body.previous_result, result)

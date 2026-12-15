@@ -14,12 +14,23 @@ class Settings(BaseSettings):
 
     # --- Core ---
     app_name: str = "Performance Assistant"
-    secret_key: str = "dev-only-change-me"  # signs JWTs + sessions; MUST be overridden in prod
+    secret_key: str = "dev-only-change-me"  # signs session tokens; MUST be overridden in prod
     debug: bool = False
-    # Accounts/history are legacy and off by default: the public app stores nothing.
+    # Signed-in tier (accounts, paid history). Off by default: the public app stores nothing.
     enable_accounts: bool = False
+    app_env: str = "production"  # "test" enables the in-memory mail outbox endpoint (tests only)
     # Comma-separated browser origins allowed to call the API ('*' = any).
     cors_origins: str = "*"
+
+    # --- Sign-in (only used when enable_accounts) ---
+    google_client_id: str = ""  # public OAuth client id; not a secret
+    frontend_url: str = "https://performcompass.com"  # where magic links point
+    mail_provider: str = "stub"  # "stub" | "scaleway"
+    mail_from: str = "hello@performcompass.com"
+    mail_api_key: str = ""  # Scaleway IAM secret key; set only in the Render dashboard
+    mail_project_id: str = ""  # Scaleway project id
+    magic_link_ttl_minutes: int = 15
+    magic_link_limit_per_hour: int = 5
 
     # --- Auth lifetimes ---
     access_token_ttl_minutes: int = 15  # short-lived access token (JWT)

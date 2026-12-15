@@ -3,11 +3,15 @@ import Home from './pages/Home'
 import Assess from './pages/Assess'
 import Privacy from './pages/Privacy'
 import Feedback from './pages/Feedback'
+import SignIn from './pages/SignIn'
+import AuthConfirm from './pages/AuthConfirm'
 import WakeBanner from './components/WakeBanner'
 import { SelectionProvider } from './context/SelectionContext'
+import { AuthProvider } from './context/AuthContext'
 
 export default function App() {
   return (
+    <AuthProvider>
     <SelectionProvider>
       <BrowserRouter>
         <WakeBanner />
@@ -16,10 +20,13 @@ export default function App() {
           <Route path="/assess" element={<Assess />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/feedback" element={<Feedback />} />
-          {/* Accounts were removed: send old /login, /register, /profile, /history links to the start. */}
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/auth/confirm" element={<AuthConfirm />} />
+          {/* Unknown paths (including old /login, /register, /profile, /history) go to the start. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </SelectionProvider>
+    </AuthProvider>
   )
 }

@@ -33,7 +33,7 @@ def test_health_endpoint(public_client):
 
 
 @pytest.mark.parametrize(
-    "path", ["/api/auth/register", "/api/auth/login", "/api/history", "/api/profile"]
+    "path", ["/api/auth/register", "/api/auth/login", "/api/history", "/api/profile", "/api/me"]
 )
 def test_account_routes_not_exposed(public_client, path):
     assert public_client.post(path, json={}).status_code in (404, 405)

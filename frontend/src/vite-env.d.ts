@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string
+  readonly VITE_ACCOUNTS?: string
+  readonly VITE_GOOGLE_CLIENT_ID?: string
   readonly VITE_FEEDBACK_URL?: string
   readonly VITE_FEEDBACK_EMAIL?: string
   readonly VITE_ANALYTICS_SRC?: string

@@ -44,6 +44,18 @@ jobs:
 
   unit-and-api:
     runs-on: ubuntu-latest
+    # Real Postgres for the migration tests (jsonb, cascades differ from SQLite).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test" --health-interval 5s
+          --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +73,7 @@ jobs:
           LLM_PROVIDER: stub
           DATABASE_URL: sqlite:///./test.db
           SECRET_KEY: test-secret-ci
+          TEST_POSTGRES_URL: postgresql+psycopg://test:test@localhost:5432/test
         run: |
           pytest tests/unit tests/api -v --tb=short --no-header
 
@@ -105,7 +118,7 @@ jobs:
         run: |
           cd frontend
           npm ci
-          npm run build
+          VITE_ACCOUNTS=true npm run build
 
       - name: Start the app (stubbed LLM)
         env:
@@ -113,7 +126,13 @@ jobs:
           ASSESS_RATE_LIMIT_PER_HOUR: "0"
           DATABASE_URL: sqlite:///./test.db
           SECRET_KEY: test-secret-ci
+          # Signed-in tier on, with the in-memory mail outbox (tests only).
+          ENABLE_ACCOUNTS: "true"
+          APP_ENV: test
+          CORS_ORIGINS: http://localhost:8000
+          FRONTEND_URL: http://localhost:8000
         run: |
+          alembic upgrade head
           uvicorn app.main:app --host 0.0.0.0 --port 8000 &
           APP_PID=$!
           # Wait for the server to be ready
