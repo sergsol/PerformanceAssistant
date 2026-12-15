@@ -29,6 +29,8 @@ Current state (observed): `app/` holds a disabled legacy stack (`app/auth/*`, `r
 
 11. **Company profile** is one row per user (`company_profiles`, text capped at 2000 chars, JSON for structured fields), loaded server-side from the session and merged into the existing `company` / `tech_context` request context for `/api/assess`. `/api/assess` itself still writes nothing. Prompt changes need eval cases (startup vs enterprise) before launch. Unlike results, this is stored free text, so the Privacy page must say so and the profile is part of manual access/erasure.
 
+12. **Achievements** live in `achievements(user_id, occurred_on, text, dimension, impact)`; insertion happens client-side by copying text into the form, so `/api/assess` stays stateless and the server never learns which entries were used. The prompt cadence (30 days, dismissal) is kept in the user row or local storage, not in logs. Example answers are static content reviewed with the scorecard authors. This is the most privacy-sensitive stored text, so it ships after the launch of history, with the consent step and Privacy page text first.
+
 ## Risks / Trade-offs
 
 - [Cold start of Neon adds to Render wake] → health check warms the DB; Starter plan on Render keeps API always on.

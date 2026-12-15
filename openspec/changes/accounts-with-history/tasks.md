@@ -40,12 +40,20 @@
 - [ ] 5.4 Frontend profile form on the account page; verify Playwright save, edit, clear
 - [ ] 5.5 Privacy page and compliance docs mention the stored profile; verify the key-phrase test
 
-## 6. Launch operations (PR 6)
+## 6. Achievements log (PR 6)
 
-- [ ] 6.1 Weekly encrypted `pg_dump` GitHub Action (public key only in repo); verify a dry run produces ciphertext
-- [ ] 6.2 Health check `SELECT 1` when accounts enabled; verify API test and wake-screen behavior
-- [ ] 6.3 Staging smoke test (Neon branch, mail stub): sign-in, save, delete; verify it runs green post-deploy
-- [ ] 6.4 Enable `ENABLE_ACCOUNTS` in production after owner sign-off; verify production smoke test and flag rollback
+- [ ] 6.1 `achievements` table and `/api/me/achievements` CRUD, paid only, 1000-char limit; verify Pytest for 403 on free, IDOR 404 and limits
+- [ ] 6.2 Consent step and opt-in flag; verify entries cannot be saved before consent
+- [ ] 6.3 Frontend timeline, entry form with example text, guided prompt popup (30-day cadence, dismissible); verify Playwright for show, dismiss and no repeat
+- [ ] 6.4 Insert selected entries into the self-assessment field client-side; verify Playwright that nothing is sent until submit and `/api/assess` stays stateless
+- [ ] 6.5 Privacy page and compliance docs cover stored entries; verify the key-phrase test
+
+## 7. Launch operations (PR 7)
+
+- [ ] 7.1 Weekly encrypted `pg_dump` GitHub Action (public key only in repo); verify a dry run produces ciphertext
+- [ ] 7.2 Health check `SELECT 1` when accounts enabled; verify API test and wake-screen behavior
+- [ ] 7.3 Staging smoke test (Neon branch, mail stub): sign-in, save, delete; verify it runs green post-deploy
+- [ ] 7.4 Enable `ENABLE_ACCOUNTS` in production after owner sign-off; verify production smoke test and flag rollback
 
 ## Workflow follow-up
 
