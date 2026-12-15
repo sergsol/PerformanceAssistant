@@ -11,6 +11,7 @@ export interface DimensionScore {
   band: 'Below' | 'Meets' | 'Exceeds'
   evidence: string[]
   gap: string | null
+  insufficient_evidence?: boolean
 }
 
 export interface AssessResult {
@@ -19,6 +20,10 @@ export interface AssessResult {
   trending: string | null
   dimensions: DimensionScore[]
   recommendations: string[]
+  evidence_level?: 'low' | 'adequate'
+  evidence_note?: string | null
+  input_words?: number | null
+  input_too_short?: boolean
 }
 
 export type Change = 'improved' | 'declined' | 'same' | 'new' | 'removed'

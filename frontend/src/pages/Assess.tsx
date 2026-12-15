@@ -1,5 +1,6 @@
 import { useState, useRef, FormEvent, ChangeEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { trackEvent } from '../analytics'
 import Nav from '../components/Nav'
 import { assess } from '../api/assess'
 import { ApiError } from '../api/client'
@@ -15,6 +16,10 @@ const BAND_COLOR: Record<string, string> = {
   Meets: 'bg-emerald-100 text-emerald-800',
   Exceeds: 'bg-indigo-100 text-indigo-800',
 }
+
+// Recommended minimum so the model has something to grade (mirrors the server heuristic).
+const MIN_WORDS = 60
+const wordCount = (t: string) => t.trim().split(/\s+/).filter(Boolean).length
 
 export default function Assess() {
   const [text, setText] = useState('')
@@ -32,6 +37,7 @@ export default function Assess() {
   if (!selection || !role) return <Navigate to="/" replace />
 
   const tips = tipsFor(selection.scorecardKey)
+  const words = wordCount(text)
 
   async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -62,6 +68,7 @@ export default function Assess() {
         previous_result: previous?.result ?? null,
       })
       setResult(r)
+      trackEvent('assessment_completed', { role: selection!.scorecardKey })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong')
     } finally { setLoading(false) }
@@ -127,6 +134,7 @@ export default function Assess() {
             onChange={e => setText(e.target.value)}
             rows={8}
             required
+            aria-describedby="length-hint"
             placeholder="Describe what you've been working on this performance cycle — include specific examples, numbers, and outcomes where you can."
             className="w-full border border-slate-300 rounded-lg px-3 py-3 text-base bg-white resize-y"
           />
@@ -135,6 +143,14 @@ export default function Assess() {
             {loading ? 'Assessing…' : 'Get assessment'}
           </button>
         </form>
+        <p data-testid="length-hint" id="length-hint"
+          className={`text-xs mt-2 ${words > 0 && words < MIN_WORDS ? 'text-amber-700' : 'text-slate-500'}`}>
+          {words === 0
+            ? `Aim for at least ${MIN_WORDS} words (a few paragraphs): what you did, how, and what changed as a result.`
+            : words < MIN_WORDS
+              ? `${words} words — a bit short. Add more examples and outcomes (aim for ${MIN_WORDS}+) for a more reliable assessment.`
+              : `${words} words — good amount of detail.`}
+        </p>
         <p className="text-xs text-slate-500 mt-2">
           🔒 Not stored: your text is sent to an AI model only to produce this result, and disappears when you close the page.{' '}
           <Link to="/privacy" className="underline">Privacy &amp; GDPR</Link>
@@ -155,6 +171,19 @@ export default function Assess() {
               </button>
             </div>
             {result.comparison && <ComparisonView comparison={result.comparison} />}
+            {result.evidence_level === 'low' && (
+              <div role="alert" data-testid="low-evidence-warning"
+                className="rounded-xl p-4 mb-4 bg-amber-50 border border-amber-300 text-amber-900">
+                <p className="font-medium text-sm">Not enough information for a reliable assessment</p>
+                <p className="text-sm mt-1">
+                  {result.input_too_short && result.input_words != null
+                    ? `You wrote ${result.input_words} words. `
+                    : ''}
+                  {result.evidence_note ||
+                    'Treat the ratings below as a rough guess. Describe more of your work — specific examples, your role, numbers and outcomes — and run the assessment again.'}
+                </p>
+              </div>
+            )}
             <div className={`rounded-xl p-4 mb-4 ${result.trending ? 'bg-amber-50 border border-amber-200' : 'bg-white border border-slate-200'}`}>
               <p className="text-sm text-slate-600">Overall verdict</p>
               <p className="text-2xl font-medium">
@@ -169,7 +198,9 @@ export default function Assess() {
                 <div key={d.dimension} className="bg-white border border-slate-200 rounded-lg px-4 py-3">
                   <div className="flex items-start sm:items-center gap-3">
                     <span className="flex-1 text-sm font-medium">{d.dimension}</span>
-                    <span className={`text-xs font-medium px-2.5 py-1 rounded shrink-0 ${BAND_COLOR[d.band]}`}>{d.band}</span>
+                    {d.insufficient_evidence
+                      ? <span className="text-xs font-medium px-2.5 py-1 rounded shrink-0 bg-slate-100 text-slate-600">Not enough evidence</span>
+                      : <span className={`text-xs font-medium px-2.5 py-1 rounded shrink-0 ${BAND_COLOR[d.band]}`}>{d.band}</span>}
                   </div>
                   {d.evidence.length > 0 && (
                     <div className="mt-2">
@@ -181,12 +212,12 @@ export default function Assess() {
                       </ul>
                     </div>
                   )}
-                  {d.evidence.length === 0 && d.band === 'Below' && (
+                  {d.evidence.length === 0 && d.band === 'Below' && !d.insufficient_evidence && (
                     <p className="mt-2 text-sm text-slate-500 italic">No evidence found for this dimension in what you wrote.</p>
                   )}
                   {d.gap && (
                     <div className="mt-2 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-                      <p className="text-xs font-medium text-amber-800 mb-0.5">To reach the next band</p>
+                      <p className="text-xs font-medium text-amber-800 mb-0.5">{d.insufficient_evidence ? 'What to add' : 'To reach the next band'}</p>
                       <p className="text-sm text-amber-900">{d.gap}</p>
                     </div>
                   )}

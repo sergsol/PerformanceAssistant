@@ -288,3 +288,21 @@ def test_previous_result_is_not_persisted(client, registered_client):
     with Session(engine) as s:
         rows = s.exec(select(Assessment)).all()
     assert all(marker not in r.result_json and marker not in r.self_report for r in rows)
+
+
+def test_short_self_report_returns_low_evidence_warning(client):
+    r = client.post("/api/assess", json={"self_report": "I write tests and report bugs."})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["evidence_level"] == "low"
+    assert body["input_too_short"] is True
+    assert body["input_words"] == 6
+
+
+def test_detailed_self_report_has_no_warning(client):
+    text = " ".join(["I designed the risk-based test strategy and presented metrics."] * 12)
+    r = client.post("/api/assess", json={"self_report": text})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["evidence_level"] == "adequate"
+    assert body["input_too_short"] is False

@@ -44,6 +44,13 @@ services:
       # Or just a public email address to show as a mailto link.
       - key: VITE_FEEDBACK_EMAIL
         sync: false
+      # Optional cookieless analytics (Umami-compatible). Both SRC and ID must be set to enable.
+      - key: VITE_ANALYTICS_SRC
+        sync: false
+      - key: VITE_ANALYTICS_ID
+        sync: false
+      - key: VITE_ANALYTICS_DOMAINS
+        value: topperformer.onrender.com
     routes:
       - type: rewrite
         source: /*
