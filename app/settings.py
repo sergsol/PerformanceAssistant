@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     assess_rate_limit_per_hour: int = 20  # per client IP; 0 disables the limit
     assess_max_self_report_chars: int = 8000
     # Hard floor: below this the model has nothing to grade, so we refuse before the LLM call.
-    assess_min_self_report_chars: int = 200
+    assess_min_self_report_chars: int = 400
     # Global cap across ALL clients per UTC day (budget guard); 0 disables.
     assess_daily_cap: int = 300
     # Render adds the real client IP as the LAST X-Forwarded-For entry.

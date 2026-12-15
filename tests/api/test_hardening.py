@@ -13,6 +13,9 @@ OK_TEXT = (
     "I wrote the test strategy before any code, presented the contract-testing pattern "
     "to three squads and caught breaking changes before staging."
     " Two risk areas with zero coverage were identified and closed."
+    " I also mentored two junior testers, reviewed their pull requests and ran a weekly "
+    "quality sync with the product owner, which cut escaped defects by a third over the quarter. "
+    "I documented the release checklist and the rollback plan for the payments team."
 )
 
 BODY = {"self_report": OK_TEXT}

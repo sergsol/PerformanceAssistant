@@ -16,7 +16,7 @@ from app.services.llm.gemini import GeminiClient
 from app.services.llm.openai import OpenAIClient
 from app.settings import get_settings
 
-SECRET_TEXT = "SUPER-SECRET-SELF-REPORT-TEXT-12345 " + "padding " * 30
+SECRET_TEXT = "SUPER-SECRET-SELF-REPORT-TEXT-12345 " + "padding " * 60
 
 
 @pytest.fixture
