@@ -14,9 +14,15 @@ BASE = os.environ.get("BASE_URL", "http://localhost:8000")
 
 def test_favicon_links_declared(page: Page):
     page.goto(BASE)
-    expect(page.locator("link[rel='icon'][type='image/svg+xml']")).to_have_attribute("href", "/favicon.svg")
-    expect(page.locator("link[rel='icon'][sizes='32x32']")).to_have_attribute("href", "/favicon.ico")
-    expect(page.locator("link[rel='apple-touch-icon']")).to_have_attribute("href", "/apple-touch-icon.png")
+    expect(page.locator("link[rel='icon'][type='image/svg+xml']")).to_have_attribute(
+        "href", "/favicon.svg"
+    )
+    expect(page.locator("link[rel='icon'][sizes='32x32']")).to_have_attribute(
+        "href", "/favicon.ico"
+    )
+    expect(page.locator("link[rel='apple-touch-icon']")).to_have_attribute(
+        "href", "/apple-touch-icon.png"
+    )
     expect(page.locator("link[rel='manifest']")).to_have_attribute("href", "/manifest.webmanifest")
 
 
