@@ -233,8 +233,8 @@ def test_no_password_routes_exist(client, path):
 def test_test_outbox_is_absent_outside_the_test_env(monkeypatch):
     monkeypatch.setattr(get_settings(), "app_env", "production")
     resp = TestClient(create_app()).get("/api/test/outbox")
-    # Without the route, a built SPA answers with HTML (200) and nothing else with 404.
-    assert "application/json" not in resp.headers.get("content-type", "")
+    # Without the route: 404, or the SPA's HTML when a frontend build exists. Never the outbox.
+    assert resp.status_code == 404 or "text/html" in resp.headers.get("content-type", "")
 
 
 def test_accounts_refuse_wildcard_cors(monkeypatch):
