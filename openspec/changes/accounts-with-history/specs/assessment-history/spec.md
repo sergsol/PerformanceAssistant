@@ -29,7 +29,7 @@ A result SHALL be saved only when a signed-in paid user presses "Save to history
 - **THEN** one record with the result, role, overall band and date is stored for that user
 
 ### Requirement: Self-assessment text is never stored
-The system SHALL NOT store the self-report text, IP address, user agent, name or photo, in the database or in logs.
+The system SHALL NOT store the self-report text, the evidence quotes taken from it, IP address, user agent, name or photo, in the database or in logs.
 
 #### Scenario: After save
 - **WHEN** a result is saved

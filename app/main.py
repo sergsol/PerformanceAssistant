@@ -18,7 +18,7 @@ from app.observability import (
     log_event,
     setup_logging,
 )
-from app.routes import api, api_auth
+from app.routes import api, api_auth, api_history
 from app.services.ratelimit import DailyCap, RateLimiter
 from app.settings import get_settings
 
@@ -85,6 +85,7 @@ def create_app() -> FastAPI:
 
     if settings.enable_accounts:
         app.include_router(api_auth.router)
+        app.include_router(api_history.router)
         if settings.app_env == "test":
             app.include_router(api_auth.test_router)
     app.include_router(api.router)

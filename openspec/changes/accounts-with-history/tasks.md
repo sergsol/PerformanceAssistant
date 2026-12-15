@@ -20,9 +20,9 @@
 
 ## 3. History (PR 3)
 
-- [ ] 3.0 `entitlements(user)` with `can_save_history` (paid only) and an admin command to set the plan; verify unit tests for free (403) and paid
-- [ ] 3.1 `/api/me`, `/api/me/assessments` CRUD with schema validation, 32 KB and 200-record limits; verify Pytest for limits and validation
-- [ ] 3.2 Parameterized IDOR test over every `/api/me/*` route; verify other users' ids return 404
+- [x] 3.0 `entitlements(user)` with `can_save_history` (paid only) and an admin command to set the plan; verify unit tests for free (403) and paid
+- [x] 3.1 `/api/me`, `/api/me/assessments` CRUD with schema validation, 32 KB and 200-record limits; verify Pytest for limits and validation
+- [x] 3.2 Parameterized IDOR test over every `/api/me/*` route; verify other users' ids return 404
 - [ ] 3.3 Frontend: Save button, local-storage draft across sign-in (1 hour), history page with trend chart, compare and print view; no JSON download or import, `previous_result` from latest record; verify Playwright end-to-end sign-in, save, chart, compare
 - [ ] 3.4 Playwright: free account sees the upgrade note and no save button; anonymous path (also assert history has no download/import control) leaves local storage, cookies and `/api/me` calls untouched; verify network assertions pass
 
