@@ -18,9 +18,9 @@ const BAND_COLOR: Record<string, string> = {
 }
 
 // Recommended minimum so the model has something to grade (mirrors the server heuristic).
-const MIN_WORDS = 60
+const MIN_WORDS = 120
 // Hard minimum: the button stays disabled below this (mirrors ASSESS_MIN_SELF_REPORT_CHARS).
-const MIN_CHARS = 200
+const MIN_CHARS = 400
 const wordCount = (t: string) => t.trim().split(/\s+/).filter(Boolean).length
 
 export default function Assess() {

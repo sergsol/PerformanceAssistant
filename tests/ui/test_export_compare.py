@@ -22,7 +22,10 @@ def pick_role(page: Page, role_label: str, level_label: str) -> None:
 LONG = (
     "I wrote the test strategy before any code, presented the contract-testing pattern "
     "to three squads and caught breaking changes before staging. "
-    "Two risk areas with zero coverage were identified and closed."
+    "Two risk areas with zero coverage were identified and closed. "
+    "I also mentored two junior testers and ran a weekly quality sync with the product owner, "
+    "which cut escaped defects by a third. I documented the release checklist and rollback plan "
+    "for the payments team and presented the results to the squads."
 )
 
 

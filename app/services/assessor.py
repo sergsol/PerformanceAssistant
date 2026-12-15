@@ -18,7 +18,7 @@ from app.scorecard.loader import load_scorecard
 from app.services.llm.base import LLMClient
 
 # Length heuristic: below this many words a self-report cannot cover a whole cycle.
-MIN_WORDS_ADEQUATE = 60
+MIN_WORDS_ADEQUATE = 120
 
 
 def count_words(text: str) -> int:

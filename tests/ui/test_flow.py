@@ -38,10 +38,12 @@ ROLE_LABELS = [
 DEFAULT_REPORT = (
     "I write automated UI and API tests, report bugs, and run the regression suite before "
     "every release. I also triage flaky tests and keep the CI pipeline green for my squad. "
-    "Last quarter I also automated the checkout smoke tests and wrote the release checklist."
+    "I mentored two junior testers and ran a weekly quality sync with the product owner. "
+    "Last quarter I also automated the checkout smoke tests and wrote the release checklist. "
+    "I documented the rollback plan and presented the quality metrics to three squads."
 )
-# >= 200 characters but far fewer than 60 words
-SHORT_REPORT = " ".join(["verification"] * 17)
+# >= 400 characters but far fewer than 120 words
+SHORT_REPORT = " ".join(["verification"] * 32)
 
 
 def pick_role(page: Page, role_label: str, level_label: str) -> None:
@@ -244,7 +246,7 @@ def test_analytics_off_by_default_makes_no_third_party_requests(page: Page):
 
 
 LONG_REPORT = " ".join(
-    ["I designed the risk-based test strategy for payments and presented the metrics."] * 8
+    ["I designed the risk-based test strategy for payments and presented the metrics."] * 12
 )
 
 
@@ -259,13 +261,13 @@ def test_get_assessment_disabled_until_minimum_length(page: Page):
     button = page.get_by_role("button", name="Get assessment")
     hint = page.get_by_test_id("length-hint")
     expect(button).to_be_disabled()
-    expect(hint).to_contain_text("at least 200 characters")
+    expect(hint).to_contain_text("at least 400 characters")
     page.fill("textarea[name=self_report]", "I write tests and report bugs.")
     expect(button).to_be_disabled()
-    expect(hint).to_contain_text("/200 characters")
-    page.fill("textarea[name=self_report]", "x" * 199)
+    expect(hint).to_contain_text("/400 characters")
+    page.fill("textarea[name=self_report]", "x" * 399)
     expect(button).to_be_disabled()
-    page.fill("textarea[name=self_report]", "x" * 200)
+    page.fill("textarea[name=self_report]", "x" * 400)
     expect(button).to_be_enabled()
 
 
@@ -279,7 +281,7 @@ def test_length_hint_updates_while_typing(page: Page):
     _to_assess(page)
     hint = page.get_by_test_id("length-hint")
     page.fill("textarea[name=self_report]", SHORT_REPORT)
-    expect(hint).to_contain_text("17 words")
+    expect(hint).to_contain_text("32 words")
     expect(hint).to_contain_text("you can submit")
     page.fill("textarea[name=self_report]", LONG_REPORT)
     expect(hint).to_contain_text("good amount of detail")
@@ -291,7 +293,7 @@ def test_thin_self_report_shows_low_evidence_warning(page: Page):
     warning = page.get_by_test_id("low-evidence-warning")
     expect(warning).to_be_visible()
     expect(warning).to_contain_text("Not enough information")
-    expect(warning).to_contain_text("17 words")
+    expect(warning).to_contain_text("32 words")
 
 
 def test_detailed_self_report_has_no_warning(page: Page):

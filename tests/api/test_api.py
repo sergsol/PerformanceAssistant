@@ -8,6 +8,9 @@ OK_TEXT = (
     "I wrote the test strategy before any code, presented the contract-testing pattern "
     "to three squads and caught breaking changes before staging."
     " Two risk areas with zero coverage were identified and closed."
+    " I also mentored two junior testers, reviewed their pull requests and ran a weekly "
+    "quality sync with the product owner, which cut escaped defects by a third over the quarter. "
+    "I documented the release checklist and the rollback plan for the payments team."
 )
 
 
@@ -318,12 +321,12 @@ def test_self_report_below_hard_minimum_is_rejected_before_llm(client, monkeypat
 
 
 def test_self_report_at_hard_minimum_is_accepted(client):
-    r = client.post("/api/assess", json={"self_report": "a" * 200})
+    r = client.post("/api/assess", json={"self_report": "a" * 400})
     assert r.status_code == 200
 
 
 def test_detailed_self_report_has_no_warning(client):
-    text = " ".join(["I designed the risk-based test strategy and presented metrics."] * 12)
+    text = " ".join(["I designed the risk-based test strategy and presented metrics."] * 16)
     r = client.post("/api/assess", json={"self_report": text})
     assert r.status_code == 200
     body = r.json()
