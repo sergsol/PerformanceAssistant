@@ -2,38 +2,27 @@
 
 ## Purpose
 
-Give account holders self-service control of their data: take it out, delete it, and have it removed automatically when the account is abandoned.
+Honor privacy rights over account data without self-service deletion or export controls, and state plainly how long data is kept.
 
 ## ADDED Requirements
 
-### Requirement: Export all account data
-A signed-in user SHALL be able to download a JSON file with their email, plan, sign-in methods and all saved records, and nothing belonging to anyone else.
+### Requirement: Rights handled on request
+A request sent to the privacy contact address for access to, or erasure of, an account's data SHALL be fulfilled within one month through a documented administrative procedure that removes the user and all dependent rows, or returns all of that user's stored data.
 
-#### Scenario: Export
-- **WHEN** the user requests the export
-- **THEN** the file contains exactly their account data and saved records
+#### Scenario: Erasure request
+- **WHEN** the owner runs the documented erasure procedure for an email
+- **THEN** the user, sign-in methods, tokens and records are removed
 
-### Requirement: Delete account
-A signed-in user SHALL be able to delete their account in one action, after a sign-in no older than 10 minutes. Deletion SHALL remove the user, sign-in methods, tokens and all records.
-
-#### Scenario: Fresh session
-- **WHEN** a user signed in 2 minutes ago confirms deletion
-- **THEN** all their rows are removed and the session ends
-
-#### Scenario: Stale session
-- **WHEN** the last sign-in was 30 minutes ago
-- **THEN** the request is refused until the user signs in again
-
-### Requirement: Inactive account removal
-An account with no sign-in for 24 months SHALL be deleted. A warning email SHALL be sent one month before.
-
-#### Scenario: Warning and deletion
-- **WHEN** an account reaches 23 months without sign-in
-- **THEN** a warning is sent, and if still unused at 24 months the account and its records are deleted
-
-### Requirement: Backups disclosed
-Backups SHALL be encrypted and kept for at most 4 weeks, and the Privacy page SHALL state that deleted data can remain in backups for that time.
+### Requirement: No automatic account deletion
+The system SHALL NOT delete accounts automatically, and the UI SHALL NOT offer account deletion or data download. The Privacy page SHALL state the retention rule and how to make a request.
 
 #### Scenario: Policy text
+- **WHEN** the Privacy page is opened
+- **THEN** it says accounts are kept until the user asks for removal and gives the contact address
+
+### Requirement: Backups disclosed
+Backups SHALL be encrypted and kept for at most 4 weeks, and the Privacy page SHALL state that erased data can remain in backups for that time.
+
+#### Scenario: Backup text
 - **WHEN** the Privacy page is opened
 - **THEN** it states the backup retention period

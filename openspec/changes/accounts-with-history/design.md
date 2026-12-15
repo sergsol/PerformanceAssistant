@@ -20,12 +20,12 @@ Current state (observed): `app/` holds a disabled legacy stack (`app/auth/*`, `r
 2. **Session storage:** access JWT held in page memory; refresh token in an `HttpOnly; Secure; SameSite=Lax` cookie scoped to `api.performcompass.com`, valid because both hosts are same-site. CORS gets an exact origin list with `allow_credentials=True`; state-changing cookie requests (`/refresh`, `/logout`) check the `Origin` header. Alternative: refresh token in localStorage (XSS-exposed), rejected.
 3. **Magic link token in the URL fragment** with a confirm button posting to `/api/auth/magic/verify`; token stored as hash, 15 min, single use. Fragment keeps it out of logs and Referer; the button defeats mail scanners.
 4. **Replace, don't revive, the legacy stack.** Reuse only refresh-token hashing and dependency helpers. Drop `password_hash`, `Profile`, `Assessment.self_report` via an Alembic migration after confirming production tables are empty.
-5. **Schema:** `users(id uuid, email citext unique, plan default 'free', terms_version, created_at, last_login_at)`, `identities(provider, subject)`, `magic_links(token_hash)`, `refresh_tokens(family_id, ...)`, `assessments(user_id, taken_at date, scorecard_role, overall_band, result jsonb, schema_version, source, label)`. `ON DELETE CASCADE` from users. Entitlements go through one function `entitlements(user)`.
-6. **Save is a separate call** (`POST /api/me/assessments`), validated with the same models as `previous_result`. `/api/assess` has no auth dependency that writes.
+5. **Schema:** `users(id uuid, email citext unique, plan default 'free', terms_version, created_at, last_login_at)`, `identities(provider, subject)`, `magic_links(token_hash)`, `refresh_tokens(family_id, ...)`, `assessments(user_id, taken_at date, scorecard_role, overall_band, result jsonb, schema_version, source, label)`. `ON DELETE CASCADE` from users. Entitlements go through one function `entitlements(user)`; `can_save_history` is true only for `plan=paid`. Until payments exist the owner sets the plan with an admin command.
+6. **Save is a separate call** (`POST /api/me/assessments`), validated with the same models as `previous_result`. Per owner decision, there is no JSON download or import for history; print-to-PDF only. `/api/assess` has no auth dependency that writes.
 7. **Postgres everywhere that touches the DB in tests** (service container in CI), because `jsonb`/`citext`/cascades differ in SQLite. Pure unit tests stay DB-free. Alembic replaces `create_all`; migrations run as a deploy step, not at app start.
 8. **Mail behind an interface** with Scaleway (EU) implementation and an in-memory stub; a test-only endpoint to read the stub outbox exists only when `APP_ENV=test` and a test asserts it is absent otherwise.
 9. **Neon Free, Frankfurt**; `/api/health` runs `SELECT 1` only when accounts are enabled, to warm the DB with the existing wake screen. Weekly `pg_dump` via GitHub Actions encrypted with an age public key (private key held only by the owner), kept 4 weeks.
-10. **Inactive-account cleanup** as a daily scheduled job (Render cron or GitHub Actions calling a protected maintenance command), with a warning email at 23 months.
+10. **No automatic deletion.** Erasure and access are manual admin commands (`python -m app.admin erase|dump <email>`) documented in `docs/compliance/`.
 
 ## Risks / Trade-offs
 
@@ -39,8 +39,10 @@ Current state (observed): `app/` holds a disabled legacy stack (`app/auth/*`, `r
 
 ## Migration Plan
 
-Phased PRs, each under `ENABLE_ACCOUNTS=false`: (1) DB + Alembic + legacy removal, (2) sign-in, (3) history, (4) data rights + privacy text, (5) launch ops (backup, cleanup job, flag on). Rollback: set `ENABLE_ACCOUNTS=false`; data remains in Neon. Downgrade migrations are tested but the legacy-table drop is one-way (tables are empty by precondition).
+Phased PRs, each under `ENABLE_ACCOUNTS=false`: (1) DB + Alembic + legacy removal, (2) sign-in, (3) history, (4) privacy text + admin procedures, (5) launch ops (backup, cleanup job, flag on). Rollback: set `ENABLE_ACCOUNTS=false`; data remains in Neon. Downgrade migrations are tested but the legacy-table drop is one-way (tables are empty by precondition).
 
 ## Open Questions
 
 Answered by the owner on cards before the affected phase: data controller (person vs company) before phase 4 text; inactive retention (24 months proposed); login free at launch (assumed yes). None changes the data model.
+
+- GDPR Art. 15/17/20: no self-service buttons by owner decision; requests served manually within one month. Confirm with the legal review before phase 4.

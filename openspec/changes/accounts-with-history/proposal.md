@@ -7,20 +7,20 @@ The free tier is stateless, so people cannot see how their self-assessments chan
 ## What Changes
 
 - Add optional sign-in with Google and with an email magic link. No passwords anywhere. Sessions are issued by the FastAPI backend (short access token, rotating refresh token).
-- Add explicit "Save to history" for a result, a history page with timeline, per-dimension trend and comparison with an earlier entry, and import of previously exported JSON files.
-- Add self-service data export and account deletion, and automatic deletion of accounts inactive for 24 months (with a warning email).
+- Add explicit "Save to history" for a result, a history page with timeline, per-dimension trend and comparison with an earlier entry, with print as the only way out (no JSON download or import).
+- Accounts are free for everyone; history is available only on the paid plan (gated by one server-side entitlement check; payment itself comes later, until then the plan is set by the owner). No self-service deletion or export and no automatic deletion; access and erasure are handled on request via privacy@.
 - Store accounts and history in Neon Postgres (Frankfurt); send magic-link mail through an EU-only provider (Scaleway). Introduce Alembic migrations.
 - **BREAKING (internal, never enabled in production):** remove the legacy password auth, `Profile`, and `Assessment.self_report` storage; the `/api/auth/*`, `/api/history`, `/api/profile` routes are replaced by the new API.
 - `POST /api/assess` stays stateless and writes nothing, for anonymous and signed-in callers alike.
 - Update the Privacy page and privacy spec to describe two modes: no account (nothing stored) and account (email and saved results only).
-- Free tier remains free; login is free at launch. A `plan` field and a single entitlements function make a paid level addable later without a model change.
+- The anonymous tier remains free. A `plan` field and a single entitlements function gate history now, so Stripe can be added later without a model change.
 
 ## Capabilities
 
 ### New Capabilities
 - `user-auth`: Google and magic-link sign-in, sessions, sign-out, rate limits, enumeration-safe responses.
-- `assessment-history`: saving, listing, editing, deleting, importing and comparing saved results; size and count limits; what is and is not stored.
-- `account-data-rights`: export of all account data, account deletion, inactive-account retention.
+- `assessment-history`: saving, listing, editing, deleting and comparing saved results for paid accounts; size and count limits; what is and is not stored.
+- `account-data-rights`: how access and erasure requests are handled, retention statement, backups.
 
 ### Modified Capabilities
 - `privacy`: replace the "legacy accounts disabled" wording with the two-mode promise; storage inventory now includes browser storage for the pre-login draft and the session cookie; the anonymous no-write guarantee is kept and made testable.
@@ -28,6 +28,6 @@ The free tier is stateless, so people cannot see how their self-assessments chan
 ## Impact
 
 - Backend: `app/auth/*`, `app/routes/api_auth.py`, `api_history.py`, `api_profile.py`, `app/db/*`, `app/settings.py` (new vars: `GOOGLE_CLIENT_ID`, `MAIL_API_KEY`, `MAIL_FROM`, `FRONTEND_URL`), CORS and cookie handling, new Alembic setup, scheduled cleanup job.
-- Frontend: sign-in dialog, history page, save button, import, Privacy page text; `VITE_GOOGLE_CLIENT_ID`.
+- Frontend: sign-in dialog, history page, save button, Privacy page text; `VITE_GOOGLE_CLIENT_ID`.
 - Infra (needs the owner's accounts; no secrets in git): Neon project, Google OAuth client, Scaleway mail domain, SPF/DKIM on performcompass.com, Postgres service container in CI, encrypted weekly backup.
-- Tests: Pytest (unit, API on real Postgres, IDOR, anonymous no-write regression) and Playwright (sign-in with mail stub, save, history, export, delete).
+- Tests: Pytest (unit, API on real Postgres, IDOR, anonymous no-write regression) and Playwright (sign-in with mail stub, save, history, upgrade note).

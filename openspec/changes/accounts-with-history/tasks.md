@@ -20,19 +20,17 @@
 
 ## 3. History (PR 3)
 
+- [ ] 3.0 `entitlements(user)` with `can_save_history` (paid only) and an admin command to set the plan; verify unit tests for free (403) and paid
 - [ ] 3.1 `/api/me`, `/api/me/assessments` CRUD with schema validation, 32 KB and 200-record limits; verify Pytest for limits and validation
 - [ ] 3.2 Parameterized IDOR test over every `/api/me/*` route; verify other users' ids return 404
-- [ ] 3.3 Import endpoint reusing the export-file validator; verify valid and invalid file tests
-- [ ] 3.4 Frontend: Save button, local-storage draft across sign-in (1 hour), history page with trend chart and compare, `previous_result` from latest record; verify Playwright end-to-end sign-in, save, chart, compare
-- [ ] 3.5 Playwright: free path leaves local storage, cookies and `/api/me` calls untouched; verify network assertions pass
+- [ ] 3.3 Frontend: Save button, local-storage draft across sign-in (1 hour), history page with trend chart, compare and print view; no JSON download or import, `previous_result` from latest record; verify Playwright end-to-end sign-in, save, chart, compare
+- [ ] 3.4 Playwright: free account sees the upgrade note and no save button; anonymous path (also assert history has no download/import control) leaves local storage, cookies and `/api/me` calls untouched; verify network assertions pass
 
 ## 4. Data rights and privacy (PR 4)
 
-- [ ] 4.1 `GET /api/me/export` and `DELETE /api/me` with fresh-login check; verify Pytest cascade-delete across all tables and export containing only own data
-- [ ] 4.2 Inactive-account job with 23-month warning and 24-month deletion; verify Pytest with frozen time
-- [ ] 4.3 Frontend export and delete controls; verify Playwright deletes the account and returns to the home page
-- [ ] 4.4 Rewrite Privacy page and home note for two modes, sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
-- [ ] 4.5 Add `docs/compliance/` (processing record, sub-processor register, breach plan, retention); verify files exist and are linked from README
+- [ ] 4.1 Admin commands `erase <email>` and `dump <email>`; verify Pytest cascade removal across all tables and dump containing only that user's data
+- [ ] 4.2 Rewrite Privacy page and home note for two modes, sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
+- [ ] 4.3 Add `docs/compliance/` (including the request procedure) (processing record, sub-processor register, breach plan, retention); verify files exist and are linked from README
 
 ## 5. Launch operations (PR 5)
 

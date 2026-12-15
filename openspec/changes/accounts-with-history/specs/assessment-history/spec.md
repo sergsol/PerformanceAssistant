@@ -6,8 +6,19 @@ Let a signed-in user keep results over time and see their trend, saving only wha
 
 ## ADDED Requirements
 
+### Requirement: History is a paid-plan feature
+Saving and viewing history SHALL be allowed only for accounts whose plan is `paid`, decided in one place on the server. A free account SHALL be able to sign in and use the app but SHALL get 403 on `/api/me/assessments*`, and the UI SHALL show an upgrade note instead of a save button.
+
+#### Scenario: Free account
+- **WHEN** a signed-in user on the free plan tries to save a result
+- **THEN** the server answers 403 and nothing is stored
+
+#### Scenario: Paid account
+- **WHEN** a signed-in user on the paid plan saves a result
+- **THEN** the record is stored
+
 ### Requirement: Explicit save
-A result SHALL be saved only when a signed-in user presses "Save to history". `POST /api/assess` SHALL NOT write to the database for any caller.
+A result SHALL be saved only when a signed-in paid user presses "Save to history". `POST /api/assess` SHALL NOT write to the database for any caller.
 
 #### Scenario: Assess while signed in
 - **WHEN** a signed-in user runs an assessment and does not press save
@@ -52,17 +63,6 @@ The owner SHALL be able to set a short label and a past date on a record, and to
 - **WHEN** the owner deletes a record
 - **THEN** it disappears from history and from later exports
 
-### Requirement: Import of exported files
-A signed-in user SHALL be able to import files previously exported by the app, using the same validation as comparison files, with an optional date per file.
-
-#### Scenario: Valid import
-- **WHEN** a valid export file is imported with a date
-- **THEN** a record with source `import` and that date is added
-
-#### Scenario: Invalid file
-- **WHEN** the file is not a valid export
-- **THEN** the import is refused with an error and nothing is stored
-
 ### Requirement: Compare with latest saved
 For a signed-in user the UI SHALL offer the latest saved record as the previous result for an assessment; the server SHALL keep no state for this.
 
@@ -76,3 +76,14 @@ While sign-in is in progress the UI SHALL keep the unsaved result in browser loc
 #### Scenario: Return from email link
 - **WHEN** the user returns from the sign-in link within an hour
 - **THEN** the UI offers to save the pending result and then clears it
+
+### Requirement: Print only
+The history view and each record SHALL offer printing (print-to-PDF page) as the only way to take results out of the UI; the UI SHALL NOT offer JSON download or file import for history.
+
+#### Scenario: Print a record
+- **WHEN** the user opens a saved record and presses print
+- **THEN** the browser print view shows only that record without navigation chrome
+
+#### Scenario: No file transfer
+- **WHEN** the history page is inspected
+- **THEN** it has no JSON download and no import control

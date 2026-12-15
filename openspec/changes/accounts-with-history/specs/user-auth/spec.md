@@ -7,7 +7,7 @@ Let a person optionally sign in without a password so that their saved results c
 ## ADDED Requirements
 
 ### Requirement: Optional sign-in
-The app SHALL be fully usable without an account. Sign-in SHALL be offered only for saving and viewing history, and SHALL be available only when `ENABLE_ACCOUNTS` is true.
+The app SHALL be fully usable without an account. Creating an account and signing in SHALL be free for everyone. Sign-in SHALL be available only when `ENABLE_ACCOUNTS` is true.
 
 #### Scenario: Accounts disabled
 - **WHEN** `ENABLE_ACCOUNTS` is false
