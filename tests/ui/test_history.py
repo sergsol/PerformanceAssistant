@@ -12,9 +12,8 @@ import uuid
 import pytest
 import requests
 from playwright.sync_api import Page, expect
-
-from tests.ui.test_flow import BASE as _BASE
-from tests.ui.test_flow import pick_role, submit_report
+from test_flow import BASE as _BASE
+from test_flow import pick_role, submit_report
 
 pytestmark = pytest.mark.ui
 

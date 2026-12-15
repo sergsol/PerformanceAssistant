@@ -13,7 +13,6 @@ from app.admin import set_plan
 from app.db.models import User
 from app.db.session import engine
 from app.main import create_app
-from tests.conftest import sign_in
 
 QUOTE = "UNIQUE-QUOTE-from-the-self-report-5d2c"
 
@@ -50,12 +49,12 @@ def app():
 
 
 @pytest.fixture
-def paid(app):
+def paid(app, sign_in):
     return sign_in(app, "paid@example.com", plan="paid")
 
 
 @pytest.fixture
-def free(app):
+def free(app, sign_in):
     return sign_in(app, "free@example.com")
 
 
@@ -86,7 +85,7 @@ def test_anonymous_gets_401(client, method, path):
     assert getattr(client, method)(path).status_code == 401
 
 
-def test_upgrading_the_plan_unlocks_history(app, free):
+def test_upgrading_the_plan_unlocks_history(free):
     client, headers = free
     assert _save(client, headers).status_code == 403
     with Session(engine) as s:
@@ -192,7 +191,7 @@ def test_invalid_save_is_rejected_and_stores_nothing(paid, over):
 
 
 @pytest.mark.parametrize("method", ["get", "patch", "delete"])
-def test_other_users_record_looks_missing_and_is_untouched(app, paid, method):
+def test_other_users_record_looks_missing_and_is_untouched(app, sign_in, paid, method):
     owner, owner_h = paid
     rid = _save(owner, owner_h, label="mine").json()["id"]
     other, other_h = sign_in(app, "other@example.com", plan="paid")

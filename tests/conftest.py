@@ -46,7 +46,7 @@ def client():
     return TestClient(create_app())
 
 
-def sign_in(app, email: str, plan: str = "free") -> tuple[TestClient, dict]:
+def _sign_in(app, email: str, plan: str = "free") -> tuple[TestClient, dict]:
     """A fresh client for one user, signed in through the real magic-link flow.
 
     Returns (client, auth_headers). Each user gets their own cookie jar.
@@ -67,3 +67,9 @@ def sign_in(app, email: str, plan: str = "free") -> tuple[TestClient, dict]:
         with Session(engine) as s:
             assert set_plan(s, email, plan)
     return c, {"Authorization": f"Bearer {resp.json()['access_token']}"}
+
+
+@pytest.fixture
+def sign_in():
+    """Fixture form of the sign-in helper: `sign_in(app, email, plan="paid")`."""
+    return _sign_in
