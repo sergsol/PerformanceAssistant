@@ -2,7 +2,8 @@
 
     VITE_ACCOUNTS=true npm run build   # in frontend/
     ENABLE_ACCOUNTS=true APP_ENV=test CORS_ORIGINS=http://localhost:8000 \
-      FRONTEND_URL=http://localhost:8000 LLM_PROVIDER=stub uvicorn app.main:app --port 8000
+      FRONTEND_URL=http://localhost:8000 MAGIC_LINK_LIMIT_PER_HOUR=0 LLM_PROVIDER=stub \
+      uvicorn app.main:app --port 8000
 
 The mail provider is the in-memory stub; the link is read from the test-only outbox.
 """

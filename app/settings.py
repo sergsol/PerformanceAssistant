@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     # --- Auth lifetimes ---
     access_token_ttl_minutes: int = 15  # short-lived access token (JWT)
     refresh_token_ttl_days: int = 30  # longer-lived refresh token (server-side, revocable)
+    # A just-rotated token still works this long, so two tabs or a quick reload that race on
+    # the same cookie do not sign the user out. Later reuse revokes the whole family.
+    refresh_reuse_grace_seconds: int = 10
 
     # --- Database ---
     # Local/dev/test default is SQLite. In production set DATABASE_URL to the

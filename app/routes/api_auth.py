@@ -172,3 +172,18 @@ def me(user: User = Depends(get_current_user)):
 def test_outbox(request: Request):
     """Mail outbox for tests. Only exists when APP_ENV=test (see create_app)."""
     return [m.__dict__ for m in request.app.state.mailer.outbox]
+
+
+class _SetPlan(BaseModel):
+    email: str
+    plan: str = Field(pattern="^(free|paid)$")
+
+
+@test_router.post("/test/set-plan")
+def test_set_plan(body: _SetPlan, session: Session = Depends(get_session)):
+    """Lets UI tests switch an account to the paid plan. Only exists when APP_ENV=test."""
+    from app.admin import set_plan
+
+    if not set_plan(session, body.email, body.plan):
+        raise HTTPException(status_code=404, detail="No such account")
+    return {"status": "ok"}

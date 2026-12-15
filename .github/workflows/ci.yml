@@ -131,6 +131,8 @@ jobs:
           APP_ENV: test
           CORS_ORIGINS: http://localhost:8000
           FRONTEND_URL: http://localhost:8000
+          # The UI tests request many sign-in links from one IP; the limit is covered by API tests.
+          MAGIC_LINK_LIMIT_PER_HOUR: "0"
         run: |
           alembic upgrade head
           uvicorn app.main:app --host 0.0.0.0 --port 8000 &

@@ -5,6 +5,9 @@ import Nav from '../components/Nav'
 import { assess } from '../api/assess'
 import { ApiError } from '../api/client'
 import { useSelection } from '../context/SelectionContext'
+import SaveToHistory from '../components/SaveToHistory'
+import { useAuth } from '../context/AuthContext'
+import { listHistory } from '../api/history'
 import { findRole } from '../data/roles'
 import { tipsFor } from '../data/tips'
 import ComparisonView from '../components/ComparisonView'
@@ -31,7 +34,9 @@ export default function Assess() {
   const [showTips, setShowTips] = useState(false)
   const [previous, setPrevious] = useState<{ name: string; result: AssessResult } | null>(null)
   const [prevError, setPrevError] = useState('')
+  const [compareLatest, setCompareLatest] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const { isPaid, request } = useAuth()
   const { selection } = useSelection()
 
   // Nothing chosen yet (e.g. deep link): start at the role selector.
@@ -64,12 +69,18 @@ export default function Assess() {
     e.preventDefault()
     setLoading(true); setError(''); setResult(null)
     try {
+      // Paid users can compare with their latest saved result; the server keeps no state for this.
+      let prev = previous?.result ?? null
+      if (compareLatest && isPaid) {
+        const latest = (await listHistory(request, 1))[0]
+        if (latest) prev = latest.result
+      }
       const r = await assess({
         self_report: text,
         scorecard_role: selection!.scorecardKey,
         company: selection!.company || null,
         tech_context: selection!.techContext || null,
-        previous_result: previous?.result ?? null,
+        previous_result: prev,
       })
       setResult(r)
       trackEvent('assessment_completed', { role: selection!.scorecardKey })
@@ -131,6 +142,14 @@ export default function Assess() {
           </p>
         </div>
 
+        {isPaid && (
+          <label className="mb-4 print:hidden flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={compareLatest} onChange={(e) => setCompareLatest(e.target.checked)}
+              data-testid="compare-latest" />
+            Compare with my latest saved result
+          </label>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-3 print:hidden">
           <textarea
             name="self_report"
@@ -176,6 +195,7 @@ export default function Assess() {
                 Save as PDF
               </button>
             </div>
+            <SaveToHistory result={result} role={selection!.scorecardKey} />
             {result.comparison && <ComparisonView comparison={result.comparison} />}
             {result.evidence_level === 'low' && (
               <div role="alert" data-testid="low-evidence-warning"

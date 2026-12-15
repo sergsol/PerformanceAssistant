@@ -91,13 +91,17 @@ def rotate_refresh(session: Session, refresh: str) -> tuple[User, str, str] | No
     ).first()
     if row is None:
         return None
-    if row.revoked_at is not None:
-        revoke_family(session, row.family_id)
-        return None
     if _aware(row.expires_at) <= _now():
         return None
-    row.revoked_at = _now()
-    session.add(row)
+    if row.revoked_at is not None:
+        grace = timedelta(seconds=get_settings().refresh_reuse_grace_seconds)
+        if _now() - _aware(row.revoked_at) > grace:
+            revoke_family(session, row.family_id)  # replay of an old token: kill the family
+            return None
+        # Raced with a rotation we just did (two tabs, quick reload): allow it once more.
+    else:
+        row.revoked_at = _now()
+        session.add(row)
     user = session.get(User, row.user_id)
     session.commit()
     access, new_refresh = issue_session(session, user, family_id=row.family_id)
@@ -105,7 +109,9 @@ def rotate_refresh(session: Session, refresh: str) -> tuple[User, str, str] | No
 
 
 def revoke_family(session: Session, family_id: uuid.UUID) -> None:
-    now = _now()
+    # Stamped just past the reuse grace so a revoked family can never be used again,
+    # unlike a token that was only rotated a moment ago.
+    now = _now() - timedelta(seconds=get_settings().refresh_reuse_grace_seconds + 1)
     for row in session.exec(select(RefreshToken).where(RefreshToken.family_id == family_id)):
         if row.revoked_at is None:
             row.revoked_at = now

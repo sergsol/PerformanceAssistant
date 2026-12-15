@@ -4,6 +4,7 @@ import Nav from '../components/Nav'
 import GoogleButton from '../components/GoogleButton'
 import { ACCOUNTS_ENABLED, requestMagicLink, signInWithGoogle } from '../api/auth'
 import { useAuth } from '../context/AuthContext'
+import { readDraft } from '../api/history'
 
 export default function SignIn() {
   const { user, setSession } = useAuth()
@@ -16,7 +17,7 @@ export default function SignIn() {
     setError('')
     try {
       setSession(await signInWithGoogle(idToken))
-      navigate('/')
+      navigate(readDraft() ? '/history' : '/')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign-in failed')
     }

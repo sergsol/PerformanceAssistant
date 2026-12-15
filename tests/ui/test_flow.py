@@ -69,7 +69,7 @@ def test_first_page_is_role_selector_not_login(page: Page):
     assert page.locator("input[type=password]").count() == 0
 
 
-@pytest.mark.parametrize("path", ["/login", "/register", "/profile", "/history"])
+@pytest.mark.parametrize("path", ["/login", "/register", "/profile"])
 def test_legacy_account_urls_land_on_role_selector(page: Page, path: str):
     page.goto(f"{BASE}{path}")
     expect(page.get_by_text("1. Your role")).to_be_visible()
