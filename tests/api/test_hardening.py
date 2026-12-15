@@ -9,7 +9,13 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.settings import get_settings
 
-BODY = {"self_report": "I wrote a risk-based test strategy."}
+OK_TEXT = (
+    "I wrote the test strategy before any code, presented the contract-testing pattern "
+    "to three squads and caught breaking changes before staging."
+    " Two risk areas with zero coverage were identified and closed."
+)
+
+BODY = {"self_report": OK_TEXT}
 
 
 @pytest.fixture
