@@ -23,7 +23,7 @@ export default function GoogleButton({ onCredential }: { onCredential: (idToken:
         client_id: GOOGLE_CLIENT_ID,
         callback: (r) => onCredential(r.credential),
       })
-      window.google.accounts.id.renderButton(ref.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'left', width: 320 })
+      window.google.accounts.id.renderButton(ref.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'left' })
     }
     if (window.google) { render(); return }
     const script = document.createElement('script')
@@ -34,5 +34,5 @@ export default function GoogleButton({ onCredential }: { onCredential: (idToken:
   }, [onCredential])
 
   if (!GOOGLE_CLIENT_ID) return null
-  return <div ref={ref} data-testid="google-button" className="flex justify-center min-h-[44px]" />
+  return <div ref={ref} data-testid="google-button" className="flex justify-center min-h-[44px] max-w-full overflow-hidden" />
 }
