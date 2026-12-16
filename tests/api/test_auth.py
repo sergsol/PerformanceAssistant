@@ -250,7 +250,11 @@ def test_no_password_routes_exist(client, path):
 
 
 def test_test_outbox_is_absent_outside_the_test_env(monkeypatch):
-    monkeypatch.setattr(get_settings(), "app_env", "production")
+    settings = get_settings()
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "mail_provider", "scaleway")
+    monkeypatch.setattr(settings, "mail_api_key", "k")
+    monkeypatch.setattr(settings, "secret_key", "x" * 40)
     app = create_app()
     forbidden = TestClient(app).post("/api/test/set-plan", json={"email": "a@b.co", "plan": "paid"})
     assert forbidden.status_code in (404, 405) or "text/html" in forbidden.headers.get(
@@ -265,3 +269,46 @@ def test_accounts_refuse_wildcard_cors(monkeypatch):
     monkeypatch.setattr(get_settings(), "cors_origins", "*")
     with pytest.raises(RuntimeError, match="exact origins"):
         create_app()
+
+
+def test_cors_preflight_allows_every_method_the_api_uses(client):
+    """Cross-origin calls from the static site need PUT, PATCH and DELETE, not just POST."""
+    for method in ("PUT", "PATCH", "DELETE", "POST", "GET"):
+        resp = client.options(
+            "/api/me/company",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": method,
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        assert resp.status_code == 200, method
+        assert method in resp.headers["access-control-allow-methods"]
+        assert resp.headers["access-control-allow-credentials"] == "true"
+
+
+def test_production_refuses_to_start_without_a_real_mailer(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "secret_key", "x" * 40)
+    with pytest.raises(RuntimeError, match="MAIL_PROVIDER"):
+        create_app()
+
+
+def test_production_refuses_a_weak_secret_key(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "mail_provider", "scaleway")
+    monkeypatch.setattr(settings, "mail_api_key", "k")
+    monkeypatch.setattr(settings, "secret_key", "dev-only-change-me")
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        create_app()
+
+
+def test_production_starts_with_a_real_mailer_and_key(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "mail_provider", "scaleway")
+    monkeypatch.setattr(settings, "mail_api_key", "k")
+    monkeypatch.setattr(settings, "secret_key", "x" * 40)
+    create_app()

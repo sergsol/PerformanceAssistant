@@ -29,6 +29,25 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@router.get("/health/db")
+def health_db() -> dict[str, str]:
+    """Database reachability, for monitoring and the post-deploy smoke test. Kept apart from
+    /api/health so the platform's frequent liveness probe never wakes the database."""
+    if not get_settings().enable_accounts:
+        return {"status": "ok", "database": "not used"}
+    from sqlalchemy import text
+
+    from app.db.session import engine
+
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception as exc:
+        logger.warning("Database health check failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="Database unavailable") from None
+    return {"status": "ok", "database": "ok"}
+
+
 @router.get("/scorecards/{role}/dimensions")
 def scorecard_dimensions(role: str) -> list[str]:
     """Public, static scorecard data (used to tag achievements)."""

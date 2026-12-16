@@ -32,7 +32,7 @@ def fresh_db(request: pytest.FixtureRequest):
     this process out from under it would delete data the live server just
     wrote (e.g. the registered test user), causing spurious 401s/500s.
     """
-    if request.node.get_closest_marker("ui"):
+    if request.node.get_closest_marker("ui") or request.node.get_closest_marker("smoke"):
         yield
         return
     SQLModel.metadata.drop_all(engine)

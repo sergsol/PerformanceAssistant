@@ -93,7 +93,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
         {
           title: 'Who processes data for us',
           body: [
-            'Render (hosting, EU), Neon (database, EU), Cloudflare (DNS and network), Scaleway (sign-in emails, EU), Google (sign-in, only if you choose it), and the AI provider that generates your assessment (see above; it may process data outside the EU/EEA). Each handles data under its own terms and our agreements with it.',
+            'Render (hosting, EU), Neon (database, EU), Cloudflare (DNS and network), Scaleway (sign-in emails, EU), GitHub (stores weekly encrypted database backups that it cannot read), Google (sign-in, only if you choose it), and the AI provider that generates your assessment (see above; it may process data outside the EU/EEA). Each handles data under its own terms and our agreements with it.',
           ],
         },
       ]

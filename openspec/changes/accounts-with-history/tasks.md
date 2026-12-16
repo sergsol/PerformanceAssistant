@@ -54,9 +54,9 @@
 
 ## 7. Launch operations (PR 7)
 
-- [ ] 7.1 Weekly encrypted `pg_dump` GitHub Action (public key only in repo); verify a dry run produces ciphertext
-- [ ] 7.2 Health check `SELECT 1` when accounts enabled; verify API test and wake-screen behavior
-- [ ] 7.3 Staging smoke test (Neon branch, mail stub): sign-in, save, delete; verify it runs green post-deploy
+- [x] 7.1 Weekly encrypted `pg_dump` GitHub Action (public key only in repo); verify a dry run produces ciphertext
+- [x] 7.2 Health check `SELECT 1` when accounts enabled; verify API test and wake-screen behavior
+- [x] 7.3 Staging smoke test (Neon branch, mail stub): sign-in, save, delete; verify it runs green post-deploy
 - [ ] 7.4 Enable `ENABLE_ACCOUNTS` in production after owner sign-off; verify production smoke test and flag rollback
 
 ## Workflow follow-up

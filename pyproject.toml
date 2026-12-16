@@ -36,6 +36,7 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 markers = [
     "ui: end-to-end Playwright tests (require browser)",
+    "smoke: post-deploy checks against a running server (SMOKE_URL)",
     "evals: AI eval tests (require live LLM API key)",
 ]
 

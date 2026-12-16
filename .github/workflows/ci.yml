@@ -160,6 +160,49 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  backup-dry-run:
+    # Proves the backup script produces ciphertext that restores with the matching private key.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      BACKUP_DATABASE_URL: postgresql://test:test@localhost:5432/test
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pg_dump 17 and age
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17 age
+      - name: Seed a recognisable row
+        run: |
+          psql "$BACKUP_DATABASE_URL" -c "create table secret_probe(v text); insert into secret_probe values ('PLAINTEXT-MARKER-9f3a');"
+      - name: Back up with a throwaway key
+        run: |
+          age-keygen -o "$RUNNER_TEMP/key.txt" 2> "$RUNNER_TEMP/pub.txt"
+          grep -o 'age1[a-z0-9]*' "$RUNNER_TEMP/pub.txt" > "$RUNNER_TEMP/recipients.txt"
+          ops/backup.sh "$RUNNER_TEMP/b.dump.age" "$RUNNER_TEMP/recipients.txt"
+      - name: Verify ciphertext, then restore with the key
+        run: |
+          head -c 40 "$RUNNER_TEMP/b.dump.age" | grep -q "age-encryption.org"
+          ! grep -aq "PLAINTEXT-MARKER-9f3a" "$RUNNER_TEMP/b.dump.age"
+          ! grep -aq "secret_probe" "$RUNNER_TEMP/b.dump.age"
+          age --decrypt -i "$RUNNER_TEMP/key.txt" "$RUNNER_TEMP/b.dump.age" > "$RUNNER_TEMP/b.dump"
+          pg_restore --list "$RUNNER_TEMP/b.dump" | grep -q secret_probe
+      - name: Refuses to run without a public key
+        run: |
+          echo "# no key" > "$RUNNER_TEMP/empty.txt"
+          ! ops/backup.sh "$RUNNER_TEMP/x.age" "$RUNNER_TEMP/empty.txt"
+
   evals:
     if: false
     runs-on: ubuntu-latest
