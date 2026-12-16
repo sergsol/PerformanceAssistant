@@ -47,7 +47,7 @@ jobs:
     # Real Postgres for the migration tests (jsonb, cascades differ from SQLite).
     services:
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
@@ -165,7 +165,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
