@@ -44,6 +44,14 @@ def test_api_docs_not_exposed(public_client, path):
     assert "swagger" not in public_client.get(path).text.lower()
 
 
+@pytest.mark.parametrize("env", ["production", "staging", "development"])
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_api_schema_is_a_404_outside_the_test_env(monkeypatch, env, path):
+    monkeypatch.setattr(get_settings(), "enable_accounts", False)
+    monkeypatch.setattr(get_settings(), "app_env", env)
+    assert TestClient(create_app()).get(path).status_code == 404
+
+
 def test_security_headers_and_no_store(public_client):
     r = public_client.get("/api/health")
     assert r.headers["x-content-type-options"] == "nosniff"
