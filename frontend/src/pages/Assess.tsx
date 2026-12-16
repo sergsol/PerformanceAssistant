@@ -54,13 +54,17 @@ export default function Assess() {
         const latest = (await listHistory(request, 1))[0]
         if (latest) prev = latest.result
       }
-      const r = await assess({
+      const input = {
         self_report: text,
         scorecard_role: selection!.scorecardKey,
         company: selection!.company || null,
         tech_context: selection!.techContext || null,
         previous_result: prev,
-      })
+      }
+      // Paid users send their session so the saved company profile can be applied server-side.
+      const r = isPaid
+        ? await request<AssessResponse>('/api/assess', { method: 'POST', body: JSON.stringify(input) })
+        : await assess(input)
       setResult(r)
       trackEvent('assessment_completed', { role: selection!.scorecardKey })
     } catch (err) {
@@ -153,6 +157,11 @@ export default function Assess() {
               </button>
             </div>
             <SaveToHistory result={result} role={selection!.scorecardKey} />
+            {result.company_context_applied && (
+              <p data-testid="company-context-note" className="text-sm text-slate-600 mb-3">
+                Assessed with your company profile as context.
+              </p>
+            )}
             {result.comparison && <ComparisonView comparison={result.comparison} />}
             {result.evidence_level === 'low' && (
               <div role="alert" data-testid="low-evidence-warning"

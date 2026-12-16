@@ -46,4 +46,5 @@ export interface Comparison {
 
 export interface AssessResponse extends AssessResult {
   comparison?: Comparison | null
+  company_context_applied?: boolean
 }

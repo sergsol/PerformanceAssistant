@@ -14,7 +14,15 @@ import sys
 from sqlalchemy import delete
 from sqlmodel import Session, select
 
-from app.db.models import Assessment, Identity, MagicLink, RefreshToken, User, normalize_email
+from app.db.models import (
+    Assessment,
+    CompanyProfile,
+    Identity,
+    MagicLink,
+    RefreshToken,
+    User,
+    normalize_email,
+)
 from app.db.session import engine
 
 PLANS = ("free", "paid")
@@ -46,7 +54,14 @@ def dump_user(session: Session, email: str) -> dict | None:
     saved = session.exec(
         select(Assessment).where(Assessment.user_id == user.id).order_by(Assessment.created_at)
     ).all()
+    profile = session.get(CompanyProfile, user.id)
     return {
+        "company_profile": None
+        if profile is None
+        else {
+            k: getattr(profile, k)
+            for k in ("size_band", "stage", "team_structure", "evaluation", "description")
+        },
         "account": {
             "email": user.email,
             "plan": user.plan,
@@ -88,7 +103,7 @@ def erase_user(session: Session, email: str) -> bool:
     if user is None:
         return False
     # Explicit deletes: SQLite does not enforce cascades by default.
-    for model in (Assessment, RefreshToken, Identity):
+    for model in (Assessment, CompanyProfile, RefreshToken, Identity):
         session.exec(delete(model).where(model.user_id == user.id))
     session.exec(delete(MagicLink).where(MagicLink.email == email))
     session.exec(delete(User).where(User.id == user.id))

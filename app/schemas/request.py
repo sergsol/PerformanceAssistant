@@ -20,6 +20,10 @@ class AssessRequest(BaseModel):
         description="What the person has been doing this cycle.",
         examples=["I write automated UI and API tests and report bugs."],
     )
+    company_profile: dict[str, str] | None = Field(
+        default=None,
+        description="Saved company profile of a paid user, read server-side. Context only.",
+    )
     previous: PreviousResult | None = Field(
         default=None,
         description="Optional result the user uploaded from an earlier run. In memory only.",

@@ -59,6 +59,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
           ],
         },
         {
+          title: 'Company profile (paid plan)',
+          body: [
+            'On the paid plan you can describe your company: size, type, team structure, how performance is judged there, and a free-text description. We store it with your account and send it to the AI model together with your self-assessment, so the assessment fits your kind of organization. We do not share it with anyone else. You can edit or clear it at any time on the Company page.',
+          ],
+        },
+        {
           title: 'What is kept in your browser',
           body: [
             'When you are signed in, your browser holds one cookie that keeps you signed in (a refresh token, HttpOnly, sent only to our API, valid for 30 days or until you sign out). It is strictly necessary for the sign-in and not used for tracking.',

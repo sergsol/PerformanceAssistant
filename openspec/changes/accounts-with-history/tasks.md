@@ -34,11 +34,11 @@
 
 ## 5. Company context (PR 5)
 
-- [ ] 5.1 `company_profiles` table and `/api/me/company` GET/PUT/DELETE, paid only; verify Pytest for 403 on free, size limit, IDOR
-- [ ] 5.2 Merge the profile into assessment context in the assessor; verify a unit test that the provider request contains it and the result names the context
-- [ ] 5.3 Add eval cases (startup vs enterprise, same text) and run them with a live key; verify the output differs sensibly and record results in evals/
-- [ ] 5.4 Frontend profile form on the account page; verify Playwright save, edit, clear
-- [ ] 5.5 Privacy page and compliance docs mention the stored profile; verify the key-phrase test
+- [x] 5.1 `company_profiles` table and `/api/me/company` GET/PUT/DELETE, paid only; verify Pytest for 403 on free, size limit, IDOR
+- [x] 5.2 Merge the profile into assessment context in the assessor; verify a unit test that the provider request contains it and the result names the context
+- [ ] 5.3 (needs a live LLM key; deferred) Add eval cases (startup vs enterprise, same text) and run them with a live key; verify the output differs sensibly and record results in evals/
+- [x] 5.4 Frontend profile form on the account page; verify Playwright save, edit, clear
+- [x] 5.5 Privacy page and compliance docs mention the stored profile; verify the key-phrase test
 
 ## 6. Growth area: achievements and growth plan (PR 6)
 

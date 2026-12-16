@@ -4,9 +4,11 @@ import hmac
 import logging
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from app.auth.entitlements import can_use_company_profile, optional_user
+from app.db.models import CompanyProfile, User
 from app.observability import metrics
 from app.schemas.compare import AssessResponse, PreviousResult
 from app.schemas.request import AssessRequest
@@ -83,10 +85,35 @@ def _check_rate_limit(request: Request) -> None:
         )
 
 
+def _company_profile_for(user: User | None) -> dict[str, str] | None:
+    """Read-only lookup for signed-in paid users; anonymous requests never touch the database."""
+    if user is None or not can_use_company_profile(user):
+        return None
+    from sqlmodel import Session
+
+    from app.db.session import engine
+
+    try:
+        with Session(engine) as session:
+            row = session.get(CompanyProfile, user.id)
+            if row is None:
+                return None
+            data = {
+                k: v
+                for k in ("size_band", "stage", "team_structure", "evaluation", "description")
+                if (v := getattr(row, k))
+            }
+            return data or None
+    except Exception as exc:  # never fail an assessment because of the profile
+        logger.warning("Company profile lookup failed: %s", type(exc).__name__)
+        return None
+
+
 @router.post("/assess", response_model=AssessResponse)
 def api_assess(
     body: AssessInput,
     request: Request,
+    user: User | None = Depends(optional_user),
 ):
     """No account required, and nothing is ever written: the result is returned and forgotten.
     Saving to history is a separate, explicit call for paid accounts."""
@@ -120,6 +147,7 @@ def api_assess(
         tech_context=body.tech_context,
         self_report=body.self_report,
         previous=body.previous_result,
+        company_profile=_company_profile_for(user),
     )
     client = get_llm_client()
     try:
@@ -139,6 +167,7 @@ def api_assess(
         ) from None
 
     response = AssessResponse(**result.model_dump())
+    response.company_context_applied = bool(req.company_profile)
     if body.previous_result is not None:
         response.comparison = compare_results(body.previous_result, result)
     return response
