@@ -28,9 +28,9 @@
 
 ## 4. Data rights and privacy (PR 4)
 
-- [ ] 4.1 Admin commands `erase <email>` and `dump <email>`; verify Pytest cascade removal across all tables and dump containing only that user's data
-- [ ] 4.2 Rewrite Privacy page and home note for two modes (including the `pa_signed_in` browser marker and the refresh cookie), sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
-- [ ] 4.3 Add `docs/compliance/` (including the request procedure) (processing record, sub-processor register, breach plan, retention); verify files exist and are linked from README
+- [x] 4.1 Admin commands `erase <email>` and `dump <email>`; verify Pytest cascade removal across all tables and dump containing only that user's data
+- [x] 4.2 Rewrite Privacy page and home note for two modes (including the `pa_signed_in` browser marker and the refresh cookie), sub-processors, storage, retention and backups; verify a Playwright test for the required key phrases
+- [x] 4.3 Add `docs/compliance/` (including the request procedure) (processing record, sub-processor register, breach plan, retention); verify files exist and are linked from README
 
 ## 5. Company context (PR 5)
 

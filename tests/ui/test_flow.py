@@ -305,3 +305,22 @@ def test_detailed_self_report_has_no_warning(page: Page):
     _to_assess(page)
     submit_report(page, LONG_REPORT)
     expect(page.get_by_test_id("low-evidence-warning")).to_have_count(0)
+
+
+def test_privacy_page_describes_the_active_mode(page: Page) -> None:
+    """With accounts on (the CI build) the page must cover accounts, storage and requests."""
+    page.goto(f"{BASE}/privacy")
+    body = page.get_by_test_id("privacy-page")
+    if body.get_by_role("heading", name="Signing in and your account").count() == 0:
+        expect(body).to_contain_text("no accounts")
+        return
+    for topic in [
+        "Saved history (paid plan)",
+        "What is kept in your browser",
+        "Where your data is stored, and for how long",
+        "Who processes data for us",
+    ]:
+        expect(body.get_by_role("heading", name=topic)).to_be_visible()
+    for phrase in ["4 weeks", "privacy@performcompass.com", "Neon", "Scaleway", "refresh"]:
+        expect(body).to_contain_text(phrase)
+    expect(body).not_to_contain_text("no accounts, no database")
