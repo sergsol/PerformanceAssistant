@@ -4,6 +4,7 @@ import { ACCOUNTS_ENABLED } from '../api/auth'
 
 const CONTACT = 'https://github.com/sergsol/PerformanceAssistant/issues'
 const PRIVACY_EMAIL = 'privacy@performcompass.com'
+const CONTROLLER = 'Testing Serhii Soloshchenko (NIP 5223234453)'
 
 const SECTIONS: { title: string; body: string[] }[] = [
   {
@@ -102,6 +103,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
           'The legal basis for generating your assessment and, if you sign in, for your account and saved history is performing the service you ask for (Art. 6(1)(b) GDPR). For abuse prevention and security it is our legitimate interest (Art. 6(1)(f)).',
           `You can ask for a copy of the data we hold about your account, ask us to correct it, or ask us to erase it, by writing to ${PRIVACY_EMAIL} from the email address of your account. We handle these requests by hand and aim to answer within 30 days. You can delete individual saved results yourself at any time. You may also complain to your national data protection authority.`,
           'Without an account we hold no personal data about you that could be accessed, corrected or erased.',
+          `The data controller is ${CONTROLLER}.`,
         ]
       : [
           'The legal basis for processing your input is performing the service you ask for (Art. 6(1)(b) GDPR) and, for abuse prevention, our legitimate interest (Art. 6(1)(f)).',

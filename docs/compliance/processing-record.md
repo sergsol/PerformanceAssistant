@@ -9,4 +9,4 @@
 | Saved history (paid) | result without evidence quotes, role, date, label | Progress tracking | Contract, Art. 6(1)(b) | Postgres |
 | Visit statistics | aggregate page views, no cookies | Product insight | Legitimate interest | Umami Cloud (EU) |
 
-Controller: to be confirmed by the owner (person or company). Contact: privacy@performcompass.com.
+Controller: Testing Serhii Soloshchenko, NIP 5223234453 (registered address: to be added). Contact: privacy@performcompass.com.

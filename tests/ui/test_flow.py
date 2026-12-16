@@ -321,6 +321,13 @@ def test_privacy_page_describes_the_active_mode(page: Page) -> None:
         "Who processes data for us",
     ]:
         expect(body.get_by_role("heading", name=topic)).to_be_visible()
-    for phrase in ["4 weeks", "privacy@performcompass.com", "Neon", "Scaleway", "refresh"]:
+    for phrase in [
+        "4 weeks",
+        "privacy@performcompass.com",
+        "Neon",
+        "Scaleway",
+        "refresh",
+        "5223234453",
+    ]:
         expect(body).to_contain_text(phrase)
     expect(body).not_to_contain_text("no accounts, no database")
