@@ -151,4 +151,33 @@ class GrowthGoal(SQLModel, table=True):
     dimension: str = Field(max_length=120)
     text: str = Field(max_length=300)
     status: str = Field(default="open", max_length=16)  # 'open' | 'done'
+    period: str | None = Field(default=None, max_length=8)  # 'month' / 'quarter' / None
+    due_on: date | None = Field(default=None)  # last day of the period
     created_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
+
+
+class ReminderPrefs(SQLModel, table=True):
+    """Opt-in to reminder mail. No row, or `unsubscribed_at` set, means never send."""
+
+    __tablename__ = "reminder_prefs"
+
+    user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+    cadence: str = Field(max_length=16)  # 'monthly' | 'quarterly'
+    consent_at: datetime = Field(sa_column=_ts(nullable=False))
+    # Months (1-12) when the user's company runs performance reviews, e.g. [6, 12].
+    # None = the user does not know; the app then assumes DEFAULT_REVIEW_MONTHS.
+    review_months: list[int] | None = Field(default=None, sa_column=Column(JSON, nullable=True))
+    unsubscribed_at: datetime | None = Field(default=None, sa_column=_ts())
+
+
+class ReminderLog(SQLModel, table=True):
+    """Which reminder kinds were sent and when; holds no mail content. Makes sends idempotent."""
+
+    __tablename__ = "reminder_log"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "period_key", name="uq_reminder_once"),)
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
+    kind: str = Field(max_length=16)  # 'plan' | 'checkin' | 'nudge'
+    period_key: str = Field(max_length=16)  # e.g. 2026-12, 2026-Q4, or the nudge date
+    sent_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))

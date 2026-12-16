@@ -8,7 +8,8 @@ The growth area (target level, goals, achievements log) only helps if people com
 
 - Add optional email reminders for paid accounts, **opt-in** (explicit consent, off by default), with a user-chosen cadence: monthly, quarterly, or off.
 - Goals get a period (month or quarter, with a due date) so reminders know what "this period's goals" means.
-- Three kinds of mail: **plan** (start of period: set your goals), **check-in** (end of period: mark what you did and log achievements), **nudge** (open goals, or no achievement logged for 30 days; at most one per 14 days).
+- The user can enter the months when their company runs performance reviews; if they do not know, the app assumes June and December. A **review** mail goes out at the start of the month before a review month (collect achievements, run the self-assessment).
+- Four kinds of mail: **review** (review season is next month), **plan** (start of period: set your goals), **check-in** (end of period: mark what you did and log achievements), **nudge** (open goals, or no achievement logged for 30 days; at most one per 14 days).
 - Every mail has a one-click unsubscribe link (also the `List-Unsubscribe` and `List-Unsubscribe-Post` headers) and a footer with the privacy contact.
 - Mail bodies carry only counts and links ("3 goals still open"), never the text of goals or achievements, so stored content never goes to the mail provider.
 - A protected endpoint `POST /api/internal/reminders/run`, called once a day by a scheduled GitHub Actions workflow (no paid infrastructure), sends what is due. Sending is idempotent per user, kind and period.

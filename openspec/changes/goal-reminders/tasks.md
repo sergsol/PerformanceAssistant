@@ -3,7 +3,7 @@
 ## 1. Data and logic (PR 1)
 
 - [ ] 1.1 Alembic 0005: `growth_goals.period`, `due_on`; tables `reminder_prefs`, `reminder_log` (unique user/kind/period); verify upgrade and downgrade on Postgres and the model drift test
-- [ ] 1.2 Pure due-logic module `app/services/reminders.py` (plan, check-in, nudge, caps); verify Pytest table-driven cases incl. month and quarter boundaries, leap year, year rollover
+- [ ] 1.2 Pure due-logic module `app/services/reminders.py` (review, plan, check-in, nudge, caps); verify Pytest table-driven cases incl. month and quarter boundaries, leap year, year rollover
 - [ ] 1.3 Settings `ENABLE_REMINDERS`, `REMINDERS_TOKEN`; startup check; update `.env.example`, README, render.yaml (names only)
 
 ## 2. Sending and API (PR 2)
@@ -17,7 +17,7 @@
 
 ## 3. Frontend (PR 3)
 
-- [ ] 3.1 Reminders card on the Growth page (consent checkbox, cadence, state); verify Playwright opt-in and opt-out
+- [ ] 3.1 Reminders card on the Growth page (consent checkbox, cadence, review months with the "we assume June and December" note, state); verify Playwright opt-in and opt-out
 - [ ] 3.2 Period picker when adding a goal; verify Playwright
 - [ ] 3.3 Unsubscribe confirmation page; verify Playwright using a link from the mail stub outbox
 - [ ] 3.4 Privacy page text; verify the existing privacy UI test is extended
