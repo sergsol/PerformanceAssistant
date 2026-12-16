@@ -37,7 +37,12 @@ def create_access_token(user_id: uuid.UUID, auth_time: datetime) -> str:
 
 def decode_access_token(token: str) -> dict | None:
     try:
-        return jwt.decode(token, get_settings().secret_key, algorithms=[ALGORITHM])
+        return jwt.decode(
+            token,
+            get_settings().secret_key,
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "iat", "sub"]},  # a token without an expiry is refused
+        )
     except jwt.PyJWTError:
         return None
 
