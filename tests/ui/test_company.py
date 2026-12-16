@@ -4,7 +4,14 @@ from __future__ import annotations
 
 import pytest
 from playwright.sync_api import Page, expect
-from test_history import BASE, _assess, _new_email, _require_accounts, _set_plan, _sign_in  # noqa: F401
+from test_history import (  # noqa: F401
+    BASE,
+    _assess,
+    _new_email,
+    _require_accounts,
+    _set_plan,
+    _sign_in,
+)
 
 pytestmark = pytest.mark.ui
 

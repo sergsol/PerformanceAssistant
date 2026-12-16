@@ -55,13 +55,14 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    # No public API docs: the app is a single-purpose tool.
+    # No public API docs: the app is a single-purpose tool. The machine-readable schema is served
+    # only in the test environment, where the contract tests read it.
     app = FastAPI(
         title=settings.app_name,
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
-        openapi_url=None,
+        openapi_url="/openapi.json" if settings.app_env == "test" else None,
     )
     app.state.assess_limiter = RateLimiter(settings.assess_rate_limit_per_hour)
     app.state.daily_cap = DailyCap(settings.assess_daily_cap)
