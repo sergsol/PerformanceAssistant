@@ -11,8 +11,9 @@ from app.db.session import get_session
 
 
 def get_current_user(request: Request, session: Session = Depends(get_session)) -> User:
-    token = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
-    claims = decode_access_token(token) if token else None
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    # Only the Bearer scheme is accepted; a bare token in the header is refused.
+    claims = decode_access_token(token.strip()) if scheme == "Bearer" and token.strip() else None
     if not claims:
         raise HTTPException(status_code=401, detail="Sign in required")
     try:

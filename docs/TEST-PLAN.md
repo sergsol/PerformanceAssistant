@@ -13,7 +13,7 @@ the anonymous flow, sign-in, history, growth, achievements and company.
    never writes. Needs `--tracing retain-on-failure --screenshot only-on-failure` and `test-results/`.
 3. **API contract fuzzing is unused.** `schemathesis` is a dev dependency but no test uses it. Add a
    stateless run over the OpenAPI schema (no 5xx, schema-conformant responses) against the stub LLM.
-4. **Security regressions at the API edge.** Add tests for: tampered/`alg=none` JWTs, tokens of a
+4. **Security regressions at the API edge (token tests added in PR "API token security tests").** Add tests for: tampered/`alg=none` JWTs, tokens of a
    deleted user, cross-user access on every `/api/me/*` route (parametrised from the OpenAPI schema),
    security headers on error responses, oversized bodies on every write route.
 5. **Responsive and accessibility checks.** No mobile viewport run and no axe scan. Add a mobile
