@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import Nav from '../components/Nav'
 import { ACCOUNTS_ENABLED } from '../api/auth'
 import {
@@ -17,10 +17,11 @@ const input = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-
 export default function Achievements() {
   const { user, loading: authLoading, isPaid, request } = useAuth()
   const { selection } = useSelection()
+  const [params] = useSearchParams()
   const [consented, setConsented] = useState<boolean | null>(null)
   const [rows, setRows] = useState<Achievement[]>([])
   const [dims, setDims] = useState<string[]>([])
-  const [form, setForm] = useState<AchievementInput>(EMPTY)
+  const [form, setForm] = useState<AchievementInput>({ ...EMPTY, dimension: params.get('dimension') })
   const [editing, setEditing] = useState<string | null>(null)
   const [hint, setHint] = useState(false)
   const [error, setError] = useState('')
@@ -128,7 +129,9 @@ export default function Achievements() {
                     <select className={input} value={form.dimension ?? ''} data-testid="achievement-dimension"
                       onChange={(e) => set('dimension', e.target.value)}>
                       <option value="">Not set</option>
-                      {dims.map((d) => <option key={d} value={d}>{d}</option>)}
+                      {Array.from(new Set([...dims, ...(form.dimension ? [form.dimension] : [])])).map((d) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
                     </select>
                   ) : (
                     <input className={input} maxLength={120} value={form.dimension ?? ''}

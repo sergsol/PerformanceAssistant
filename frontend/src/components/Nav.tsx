@@ -25,6 +25,7 @@ export default function Nav() {
         {ACCOUNTS_ENABLED && user && (
           <>
             <Link to="/history" data-testid="nav-history" className="text-slate-500 hover:text-slate-900">History</Link>
+            <Link to="/growth" data-testid="nav-growth" className="text-slate-500 hover:text-slate-900">Growth</Link>
             <Link to="/achievements" data-testid="nav-achievements" className="text-slate-500 hover:text-slate-900">Achievements</Link>
             <Link to="/company" data-testid="nav-company" className="text-slate-500 hover:text-slate-900">Company</Link>
           </>
