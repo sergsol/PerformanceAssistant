@@ -125,6 +125,7 @@ export default function Assess() {
             onChange={e => setText(e.target.value)}
             rows={8}
             required
+            aria-label="Your self-assessment"
             aria-describedby="length-hint"
             placeholder="Describe what you've been working on this performance cycle — include specific examples, numbers, and outcomes where you can."
             className="w-full border border-slate-300 rounded-lg px-3 py-3 text-base bg-white resize-y"

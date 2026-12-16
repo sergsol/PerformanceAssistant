@@ -16,7 +16,7 @@ the anonymous flow, sign-in, history, growth, achievements and company.
 4. **Security regressions at the API edge (token tests added in PR "API token security tests").** Add tests for: tampered/`alg=none` JWTs, tokens of a
    deleted user, cross-user access on every `/api/me/*` route (parametrised from the OpenAPI schema),
    security headers on error responses, oversized bodies on every write route.
-5. **Responsive and accessibility checks.** No mobile viewport run and no axe scan. Add a mobile
+5. **Responsive and accessibility checks (added: `tests/ui/test_accessibility.py`).** No mobile viewport run and no axe scan. Add a mobile
    project for the key flows and an axe check on home, assess, sign-in, privacy.
 6. **Coverage gate (added, floor 94%).** Report coverage in CI and fail under a floor (currently 96%) so it cannot rot.
 7. **Remaining uncovered lines** (`app/admin.py` CLI paths, `app/main.py` 38-45 and 105-115,
