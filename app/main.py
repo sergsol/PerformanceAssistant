@@ -62,12 +62,20 @@ def create_app() -> FastAPI:
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()] or ["*"]
     if settings.enable_accounts and "*" in origins:
         raise RuntimeError("CORS_ORIGINS must list exact origins when ENABLE_ACCOUNTS is true")
+    if settings.enable_accounts and settings.app_env != "test":
+        # Fail loudly rather than launch with sign-in links that never arrive or a guessable key.
+        if settings.mail_provider == "stub" or not settings.mail_api_key:
+            raise RuntimeError(
+                "Set MAIL_PROVIDER=scaleway and MAIL_API_KEY when ENABLE_ACCOUNTS is true"
+            )
+        if settings.secret_key == "dev-only-change-me" or len(settings.secret_key) < 32:
+            raise RuntimeError("SECRET_KEY must be set to a random value of 32+ characters")
     # Cookies (the refresh token) are used only when accounts are enabled.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
         allow_credentials=settings.enable_accounts,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
     )
 

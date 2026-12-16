@@ -207,3 +207,5 @@ MIT
 ## Compliance
 
 GDPR working notes and the access/erasure procedure: [docs/compliance](docs/compliance/README.md).
+
+Launch checklist for sign-in and the paid tier: [docs/LAUNCH-ACCOUNTS.md](docs/LAUNCH-ACCOUNTS.md).

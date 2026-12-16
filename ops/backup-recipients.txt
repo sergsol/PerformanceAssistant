@@ -1,0 +1,3 @@
+# Public age key(s) that can decrypt the weekly backup. One per line, starting with age1.
+# Generate with `age-keygen -o backup-key.txt` on YOUR computer, keep backup-key.txt private
+# (password manager), and paste only the "Public key: age1..." value below.
