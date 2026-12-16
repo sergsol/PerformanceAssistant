@@ -38,9 +38,11 @@ empty or `SECRET_KEY` is weak, so a half-configured launch fails loudly instead 
    Add the secret `BACKUP_DATABASE_URL` (plain `postgresql://` Neon URL) in GitHub, Settings,
    Secrets and variables, Actions. Run the Backup workflow once by hand.
    Restore test: `age -d -i backup-key.txt db.dump.age > db.dump` then `pg_restore -d <empty db> db.dump`.
-3. Smoke test: set the repository variable `SMOKE_URL` (for example `https://performcompass.com`)
-   or run the Smoke workflow with a URL. It checks the site, `/api/health/db` and refused anonymous
-   access. The signed-in flow (sign in, save, delete) runs only on a staging server started with
+3. Smoke test: set the repository variables `SMOKE_URL` (`https://performcompass.com`) and, because
+   the API is a separate host, `SMOKE_API_URL` (`https://api.performcompass.com`), or run the Smoke
+   workflow with those inputs. It checks the site, `/api/health/db`, refused anonymous access and,
+   in a real browser, the home page, deep links (SPA rewrite) and site-to-API CORS. It is read-only
+   and blocks analytics, so the nightly run creates no data and no visits. The signed-in flow (sign in, save, delete) runs only on a staging server started with
    `APP_ENV=test`, which exposes a test mail outbox. Never set `APP_ENV=test` in production.
 4. Open the live-model eval cases that were deferred (company profile and growth suggestions) with a
    real LLM key.
