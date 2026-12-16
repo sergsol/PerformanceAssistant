@@ -41,6 +41,14 @@ services:
       # Secret: enter it in the Render dashboard yourself, never in git or chat.
       - key: MAIL_API_KEY
         sync: false
+      # Goal reminders (opt-in mail, paid users). Keep false until REMINDERS_TOKEN is set.
+      - key: ENABLE_REMINDERS
+        value: "false"
+      - key: API_PUBLIC_URL
+        value: https://api.performcompass.com
+      # Secret: enter it in the Render dashboard and as the GitHub Actions secret, never in git.
+      - key: REMINDERS_TOKEN
+        sync: false
       - key: ASSESS_DAILY_CAP
         value: "300"
       # Observability (optional, see docs/OBSERVABILITY.md)

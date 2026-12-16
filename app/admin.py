@@ -22,6 +22,8 @@ from app.db.models import (
     Identity,
     MagicLink,
     RefreshToken,
+    ReminderLog,
+    ReminderPrefs,
     User,
     UserPrefs,
     normalize_email,
@@ -59,6 +61,7 @@ def dump_user(session: Session, email: str) -> dict | None:
     ).all()
     profile = session.get(CompanyProfile, user.id)
     prefs = session.get(UserPrefs, user.id)
+    reminder_prefs = session.get(ReminderPrefs, user.id)
     entries = session.exec(
         select(Achievement).where(Achievement.user_id == user.id).order_by(Achievement.occurred_on)
     ).all()
@@ -66,7 +69,13 @@ def dump_user(session: Session, email: str) -> dict | None:
         "growth": {
             "target_role": prefs.target_role if prefs else None,
             "goals": [
-                {"dimension": g.dimension, "text": g.text, "status": g.status}
+                {
+                    "dimension": g.dimension,
+                    "text": g.text,
+                    "status": g.status,
+                    "period": g.period,
+                    "due_on": _iso(g.due_on),
+                }
                 for g in session.exec(select(GrowthGoal).where(GrowthGoal.user_id == user.id)).all()
             ],
         },
@@ -82,6 +91,22 @@ def dump_user(session: Session, email: str) -> dict | None:
             }
             for a in entries
         ],
+        "reminders": {
+            "settings": None
+            if reminder_prefs is None
+            else {
+                "cadence": reminder_prefs.cadence,
+                "review_months": reminder_prefs.review_months,
+                "consent_at": _iso(reminder_prefs.consent_at),
+                "unsubscribed_at": _iso(reminder_prefs.unsubscribed_at),
+            },
+            "sent": [
+                {"kind": r.kind, "period_key": r.period_key, "sent_at": _iso(r.sent_at)}
+                for r in session.exec(
+                    select(ReminderLog).where(ReminderLog.user_id == user.id)
+                ).all()
+            ],
+        },
         "company_profile": None
         if profile is None
         else {
@@ -134,6 +159,8 @@ def erase_user(session: Session, email: str) -> bool:
         Achievement,
         GrowthGoal,
         UserPrefs,
+        ReminderLog,
+        ReminderPrefs,
         CompanyProfile,
         RefreshToken,
         Identity,
