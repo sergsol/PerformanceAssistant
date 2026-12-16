@@ -47,9 +47,9 @@ export default function SignIn() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Nav />
-      <main className="max-w-5xl mx-auto px-4 py-8 sm:py-14">
-        <div className="grid lg:grid-cols-5 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
-          <aside className="lg:col-span-2 bg-slate-900 text-white p-8 sm:p-10 flex flex-col">
+      <main className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-5 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+          <aside className="lg:col-span-2 min-w-0 bg-slate-900 text-white p-6 sm:p-10 flex flex-col">
             <p className="text-xs uppercase tracking-widest text-slate-400">Perform Compass</p>
             <h2 className="mt-3 text-2xl font-semibold leading-snug">Keep your performance story in one place.</h2>
             <ul className="mt-8 space-y-5 text-sm">
@@ -68,7 +68,7 @@ export default function SignIn() {
             </p>
           </aside>
 
-          <section className="lg:col-span-3 p-8 sm:p-12 flex flex-col justify-center">
+          <section className="lg:col-span-3 min-w-0 p-6 sm:p-12 flex flex-col justify-center">
             <div className="w-full max-w-sm mx-auto">
               <h1 className="text-2xl font-semibold text-slate-900">Sign in or create an account</h1>
               <p className="mt-2 text-sm text-slate-600">No password to remember. New here? An account is created automatically.</p>

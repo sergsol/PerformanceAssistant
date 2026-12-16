@@ -12,4 +12,4 @@
 | Growth plan (paid) | target role/level, adopted goals and their status | Track progress to the next level | Contract, Art. 6(1)(b) | Postgres. Suggestions: expectation, latest saved result for one area and ticked entries go to the AI provider once, not stored |
 | Visit statistics | aggregate page views, no cookies | Product insight | Legitimate interest | Umami Cloud (EU) |
 
-Controller: Testing Serhii Soloshchenko, NIP 5223234453 (registered address: to be added). Contact: privacy@performcompass.com.
+Controller: Testing Serhii Soloshchenko, NIP 5223234453 (registered address: ul. Ogniowa 4/52, Warszawa; postal code to be added). Contact: privacy@performcompass.com.

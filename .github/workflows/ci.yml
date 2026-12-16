@@ -118,7 +118,7 @@ jobs:
         run: |
           cd frontend
           npm ci
-          VITE_ACCOUNTS=true npm run build
+          VITE_ACCOUNTS=true VITE_GOOGLE_CLIENT_ID=test-client-id.apps.googleusercontent.com npm run build
 
       - name: Start the app (stubbed LLM)
         env:
