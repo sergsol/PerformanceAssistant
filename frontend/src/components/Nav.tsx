@@ -23,7 +23,10 @@ export default function Nav() {
         <Link to="/feedback" data-testid="nav-feedback"
           className={`${role && pathname !== '/' ? '' : 'ml-auto '}text-slate-500 hover:text-slate-900`}>Feedback</Link>
         {ACCOUNTS_ENABLED && user && (
-          <Link to="/history" data-testid="nav-history" className="text-slate-500 hover:text-slate-900">History</Link>
+          <>
+            <Link to="/history" data-testid="nav-history" className="text-slate-500 hover:text-slate-900">History</Link>
+            <Link to="/company" data-testid="nav-company" className="text-slate-500 hover:text-slate-900">Company</Link>
+          </>
         )}
         {ACCOUNTS_ENABLED && !loading && (user ? (
           <button onClick={() => void signOut()} data-testid="nav-signout"

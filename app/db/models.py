@@ -95,3 +95,18 @@ class Assessment(SQLModel, table=True):
 
 def normalize_email(email: str) -> str:
     return email.strip().lower()
+
+
+class CompanyProfile(SQLModel, table=True):
+    """One optional description of the user's company (paid plan). Free text goes to the AI
+    provider as context in assessments and is never logged."""
+
+    __tablename__ = "company_profiles"
+
+    user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+    size_band: str | None = Field(default=None, max_length=32)
+    stage: str | None = Field(default=None, max_length=32)
+    team_structure: str | None = Field(default=None, max_length=300)
+    evaluation: str | None = Field(default=None, max_length=500)
+    description: str | None = Field(default=None, max_length=2000)
+    updated_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))

@@ -72,3 +72,4 @@ class AssessResponse(AssessResult):
     """AssessResult plus an optional comparison (only when a previous result was sent)."""
 
     comparison: Comparison | None = None
+    company_context_applied: bool = False
