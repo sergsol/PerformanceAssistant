@@ -110,3 +110,31 @@ class CompanyProfile(SQLModel, table=True):
     evaluation: str | None = Field(default=None, max_length=500)
     description: str | None = Field(default=None, max_length=2000)
     updated_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
+
+
+class UserPrefs(SQLModel, table=True):
+    """Per-user flags: consent to store achievements, and when the prompt was dismissed."""
+
+    __tablename__ = "user_prefs"
+
+    user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+    achievements_consent_at: datetime | None = Field(default=None, sa_column=_ts())
+    prompt_dismissed_at: datetime | None = Field(default=None, sa_column=_ts())
+
+
+class Achievement(SQLModel, table=True):
+    """What a paid user did and what changed because of it. Written by the user, only after
+    they accepted storage; never sent to the AI unless they insert it into a self-assessment."""
+
+    __tablename__ = "achievements"
+    __table_args__ = (Index("ix_achievements_user_date", "user_id", "occurred_on"),)
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", ondelete="CASCADE")
+    occurred_on: date
+    text: str = Field(max_length=1000)
+    dimension: str | None = Field(default=None, max_length=120)
+    impact_what: str | None = Field(default=None, max_length=300)
+    impact_before: str | None = Field(default=None, max_length=100)
+    impact_after: str | None = Field(default=None, max_length=100)
+    created_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))

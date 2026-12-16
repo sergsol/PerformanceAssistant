@@ -12,7 +12,7 @@ from app.db.models import CompanyProfile, User
 from app.observability import metrics
 from app.schemas.compare import AssessResponse, PreviousResult
 from app.schemas.request import AssessRequest
-from app.scorecard.loader import load_scorecard
+from app.scorecard.loader import dimension_names, load_scorecard
 from app.services.assessor import assess
 from app.services.compare import compare_results
 from app.services.llm import get_llm_client
@@ -27,6 +27,15 @@ router = APIRouter(prefix="/api", tags=["assess"])
 def health() -> dict[str, str]:
     """Cheap liveness probe; the frontend uses it to detect a cold-starting server."""
     return {"status": "ok"}
+
+
+@router.get("/scorecards/{role}/dimensions")
+def scorecard_dimensions(role: str) -> list[str]:
+    """Public, static scorecard data (used to tag achievements)."""
+    try:
+        return dimension_names(role)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Unknown role/level") from None
 
 
 @router.get("/metrics", include_in_schema=False)

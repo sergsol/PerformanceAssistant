@@ -15,12 +15,14 @@ from sqlalchemy import delete
 from sqlmodel import Session, select
 
 from app.db.models import (
+    Achievement,
     Assessment,
     CompanyProfile,
     Identity,
     MagicLink,
     RefreshToken,
     User,
+    UserPrefs,
     normalize_email,
 )
 from app.db.session import engine
@@ -55,7 +57,23 @@ def dump_user(session: Session, email: str) -> dict | None:
         select(Assessment).where(Assessment.user_id == user.id).order_by(Assessment.created_at)
     ).all()
     profile = session.get(CompanyProfile, user.id)
+    prefs = session.get(UserPrefs, user.id)
+    entries = session.exec(
+        select(Achievement).where(Achievement.user_id == user.id).order_by(Achievement.occurred_on)
+    ).all()
     return {
+        "achievements_consent_at": _iso(prefs.achievements_consent_at) if prefs else None,
+        "achievements": [
+            {
+                "occurred_on": a.occurred_on.isoformat(),
+                "text": a.text,
+                "dimension": a.dimension,
+                "impact_what": a.impact_what,
+                "impact_before": a.impact_before,
+                "impact_after": a.impact_after,
+            }
+            for a in entries
+        ],
         "company_profile": None
         if profile is None
         else {
@@ -103,7 +121,7 @@ def erase_user(session: Session, email: str) -> bool:
     if user is None:
         return False
     # Explicit deletes: SQLite does not enforce cascades by default.
-    for model in (Assessment, CompanyProfile, RefreshToken, Identity):
+    for model in (Assessment, Achievement, UserPrefs, CompanyProfile, RefreshToken, Identity):
         session.exec(delete(model).where(model.user_id == user.id))
     session.exec(delete(MagicLink).where(MagicLink.email == email))
     session.exec(delete(User).where(User.id == user.id))
