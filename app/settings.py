@@ -34,6 +34,7 @@ class Settings(BaseSettings):
 
     # --- Goal reminders (opt-in mail for paid users; needs enable_accounts) ---
     enable_reminders: bool = False
+    api_public_url: str = "https://api.performcompass.com"  # base of one-click unsubscribe links
     reminders_token: str = ""  # bearer token for POST /api/internal/reminders/run; empty = off
 
     # --- Auth lifetimes ---

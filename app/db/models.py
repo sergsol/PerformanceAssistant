@@ -164,8 +164,8 @@ class ReminderPrefs(SQLModel, table=True):
     user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
     cadence: str = Field(max_length=16)  # 'monthly' | 'quarterly'
     consent_at: datetime = Field(sa_column=_ts(nullable=False))
-    # Months (1-12) when the user's company runs performance reviews, e.g. [6, 12].
-    # None = the user does not know; the app then assumes DEFAULT_REVIEW_MONTHS.
+    # Months (1-12) when the user's company runs performance reviews, e.g. [3, 9].
+    # None = the user does not know; the app then assumes the first quarter.
     review_months: list[int] | None = Field(default=None, sa_column=Column(JSON, nullable=True))
     unsubscribed_at: datetime | None = Field(default=None, sa_column=_ts())
 

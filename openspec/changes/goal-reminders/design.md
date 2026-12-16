@@ -17,9 +17,9 @@ Paid accounts have `growth_goals` (dimension, text, status), `achievements`, `us
 3. **Consent:** `reminder_prefs(user_id pk, consent_at, cadence 'monthly'|'quarterly', review_months json null, unsubscribed_at)`. No row or `unsubscribed_at` set means never mail. Consent is a checkbox plus cadence on the Growth page; the address is already verified by sign-in so no extra confirmation mail. Revoking is one click in the app or in any mail.
 4. **Goal periods:** add `period` ('month'|'quarter') and `due_on` (date) to `growth_goals`, nullable for existing rows (treated as "no period", excluded from plan and check-in logic but counted as open for nudges). Adding a goal defaults to the current period.
 5. **Due logic (pure function, UTC dates):**
-   - review: in the first 3 days of the month before a review month (the user's `review_months`, or June and December when unknown), so a review heads-up always comes ahead of the cycle.
+   - review: in the first 3 days of the month before a review month (the user's `review_months`, or, when unknown, a single heads-up in early January because reviews are assumed in Q1), so a review heads-up always comes ahead of the cycle.
    - plan: in the first 3 days of a new period (so one missed run is caught) matching the cadence (1st of month, or 1st of Jan/Apr/Jul/Oct), if the user has no open goal due in that period.
-   - check-in: in the last 3 days of the period, if any goal due in the period is open, or no achievement was logged in the period.
+   - check-in: in the last 3 days of every month (also for quarterly users, so progress is logged as it happens and not rebuilt at the quarter end), if any goal due in the period is open, or no achievement was logged in the period.
    - nudge: if there are open goals and the last achievement is older than 30 days, and no mail of any kind was sent in the last 14 days.
    Hard cap: at most one mail per user per run and per 3 days overall.
 6. **Idempotency:** `reminder_log(id, user_id, kind, period_key, sent_at)` with unique `(user_id, kind, period_key)`; insert before sending and roll back the row if the mailer raises, so a failed send is retried next run. The log holds no mail content.
@@ -36,7 +36,7 @@ Paid accounts have `growth_goals` (dimension, text, status), `achievements`, `us
 
 ## Review-cycle default
 
-June and December is an assumption (a mid-year and a year-end review), not measured data; it is shown in the UI as "we assume" and replaced as soon as the user picks months. Priority when several are due: review, plan, check-in, nudge.
+The default (reviews in the first quarter, after the year ends) is the owner's judgement, not measured data; it is shown in the UI as "we assume" and replaced as soon as the user picks months. Priority when several are due: review, plan, check-in, nudge.
 
 ## Open Questions
 

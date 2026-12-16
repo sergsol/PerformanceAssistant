@@ -25,7 +25,7 @@ A goal SHALL be created for a period, month or quarter, with a due date at the p
 - **THEN** it is assigned to the current month
 
 ### Requirement: Review cycle months
-A paid user SHALL be able to enter the months (1-12) in which their company runs performance reviews. When none are entered the system SHALL assume June and December and the UI SHALL say so. A review mail SHALL be sent in the first 3 days of the month before each review month, once per such month.
+A paid user SHALL be able to enter the months (1-12) in which their company runs performance reviews. When none are entered the system SHALL assume reviews happen in the first quarter and the UI SHALL say so. A review mail SHALL be sent in the first 3 days of the month before each review month the user entered, or in the first 3 days of January when none were entered, once per such month.
 
 #### Scenario: Own months
 - **WHEN** a user set September as their review month
@@ -33,10 +33,10 @@ A paid user SHALL be able to enter the months (1-12) in which their company runs
 
 #### Scenario: Unknown cycle
 - **WHEN** a user entered no months
-- **THEN** they get review mails at the start of May and November
+- **THEN** they get one review mail at the start of January
 
 ### Requirement: Plan, check-in and nudge mails
-The system SHALL send a plan mail in the first 3 days of each period matching the user's cadence when they have no open goal due in it, a check-in mail in the last 3 days of the period when goals are open or no achievement was logged in the period, and a nudge when goals are open and no achievement was logged for 30 days. At most one mail SHALL be sent per user per run and per 3 days, and a nudge only if no mail was sent in the last 14 days.
+The system SHALL send a plan mail in the first 3 days of each period matching the user's cadence when they have no open goal due in it, a check-in mail in the last 3 days of every calendar month, also for quarterly users, when goals due in the period are open or no achievement was logged that month, and a nudge when goals are open and no achievement was logged for 30 days. At most one mail SHALL be sent per user per run and per 3 days, and a nudge only if no mail was sent in the last 14 days.
 
 #### Scenario: Start of period
 - **WHEN** the daily run happens on the first day of a month for a monthly user with no goal due that month
