@@ -71,6 +71,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
           ],
         },
         {
+          title: 'Growth plan (paid plan)',
+          body: [
+            'On the paid plan you can pick a target role and level and adopt goals for the areas where you want to grow. We store only that target, your adopted goals and whether each is done. The comparison between your latest saved result, the target level and your achievements is calculated when you open the page and is not stored. If you press “Suggest next steps”, the expectation for that area, your latest saved result for it and the achievements you ticked are sent to the AI model once to produce suggestions; nothing is stored from that request unless you adopt a suggestion as a goal.',
+          ],
+        },
+        {
           title: 'What is kept in your browser',
           body: [
             'When you are signed in, your browser holds one cookie that keeps you signed in (a refresh token, HttpOnly, sent only to our API, valid for 30 days or until you sign out). It is strictly necessary for the sign-in and not used for tracking.',

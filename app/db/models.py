@@ -120,6 +120,7 @@ class UserPrefs(SQLModel, table=True):
     user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
     achievements_consent_at: datetime | None = Field(default=None, sa_column=_ts())
     prompt_dismissed_at: datetime | None = Field(default=None, sa_column=_ts())
+    target_role: str | None = Field(default=None, max_length=64)
 
 
 class Achievement(SQLModel, table=True):
@@ -137,4 +138,17 @@ class Achievement(SQLModel, table=True):
     impact_what: str | None = Field(default=None, max_length=300)
     impact_before: str | None = Field(default=None, max_length=100)
     impact_after: str | None = Field(default=None, max_length=100)
+    created_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
+
+
+class GrowthGoal(SQLModel, table=True):
+    """A step the user adopted for one scorecard dimension of their target level."""
+
+    __tablename__ = "growth_goals"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
+    dimension: str = Field(max_length=120)
+    text: str = Field(max_length=300)
+    status: str = Field(default="open", max_length=16)  # 'open' | 'done'
     created_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))

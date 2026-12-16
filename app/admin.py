@@ -18,6 +18,7 @@ from app.db.models import (
     Achievement,
     Assessment,
     CompanyProfile,
+    GrowthGoal,
     Identity,
     MagicLink,
     RefreshToken,
@@ -62,6 +63,13 @@ def dump_user(session: Session, email: str) -> dict | None:
         select(Achievement).where(Achievement.user_id == user.id).order_by(Achievement.occurred_on)
     ).all()
     return {
+        "growth": {
+            "target_role": prefs.target_role if prefs else None,
+            "goals": [
+                {"dimension": g.dimension, "text": g.text, "status": g.status}
+                for g in session.exec(select(GrowthGoal).where(GrowthGoal.user_id == user.id)).all()
+            ],
+        },
         "achievements_consent_at": _iso(prefs.achievements_consent_at) if prefs else None,
         "achievements": [
             {
@@ -121,7 +129,15 @@ def erase_user(session: Session, email: str) -> bool:
     if user is None:
         return False
     # Explicit deletes: SQLite does not enforce cascades by default.
-    for model in (Assessment, Achievement, UserPrefs, CompanyProfile, RefreshToken, Identity):
+    for model in (
+        Assessment,
+        Achievement,
+        GrowthGoal,
+        UserPrefs,
+        CompanyProfile,
+        RefreshToken,
+        Identity,
+    ):
         session.exec(delete(model).where(model.user_id == user.id))
     session.exec(delete(MagicLink).where(MagicLink.email == email))
     session.exec(delete(User).where(User.id == user.id))

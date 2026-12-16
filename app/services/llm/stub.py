@@ -22,6 +22,15 @@ class StubClient:
     def complete_json(self, system: str, user: str, temperature: float = 0.2) -> str:
         # Inspect only the self-report section, not the scorecard template text
         # (which contains words like "strategy"/"mentor" in the dimension descriptions).
+        if "GROWTH SUGGESTIONS" in user:
+            return json.dumps(
+                {
+                    "steps": [
+                        "Pick one concrete deliverable this quarter and agree its success measure.",
+                        "Ask your lead for one stretch task in this area and review it together.",
+                    ]
+                }
+            )
         marker = "WHAT THE PERSON DID THIS CYCLE"
         report_section = user.split(marker, 1)[1] if marker in user else user
         text = report_section.lower()

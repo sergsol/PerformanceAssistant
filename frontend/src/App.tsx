@@ -8,6 +8,7 @@ import AuthConfirm from './pages/AuthConfirm'
 import History from './pages/History'
 import Company from './pages/Company'
 import Achievements from './pages/Achievements'
+import Growth from './pages/Growth'
 import AchievementsPrompt from './components/AchievementsPrompt'
 import WakeBanner from './components/WakeBanner'
 import { SelectionProvider } from './context/SelectionContext'
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/history" element={<History />} />
+          <Route path="/growth" element={<Growth />} />
           <Route path="/achievements" element={<Achievements />} />
           <Route path="/company" element={<Company />} />
           <Route path="/signin" element={<SignIn />} />
