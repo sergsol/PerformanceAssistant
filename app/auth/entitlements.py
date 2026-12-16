@@ -33,6 +33,14 @@ def require_company_profile(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+def require_achievements(user: User = Depends(get_current_user)) -> User:
+    if user.plan != PAID:
+        raise HTTPException(
+            status_code=403, detail="The achievements log is part of the paid plan."
+        )
+    return user
+
+
 def optional_user(request: Request, session: Session = Depends(get_session)) -> User | None:
     """The signed-in user if a valid access token is present, else None (never raises)."""
     try:

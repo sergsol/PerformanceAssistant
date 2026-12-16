@@ -317,6 +317,7 @@ def test_privacy_page_describes_the_active_mode(page: Page) -> None:
     for topic in [
         "Saved history (paid plan)",
         "Company profile (paid plan)",
+        "Achievements log (paid plan)",
         "What is kept in your browser",
         "Where your data is stored, and for how long",
         "Who processes data for us",

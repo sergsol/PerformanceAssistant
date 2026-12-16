@@ -65,6 +65,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
           ],
         },
         {
+          title: 'Achievements log (paid plan)',
+          body: [
+            'On the paid plan you can keep a log of what you did and what changed because of it: a date, your text, an optional area and an optional before/after value. Nothing is stored until you accept storage on the Achievements page. Entries are stored with your account until you delete them or ask us to erase your data, and are visible only to you. They are sent to the AI model only if you insert them into a self-assessment and submit it. A reminder asks what you did recently at most once every 30 days; the date you dismissed it is stored.',
+          ],
+        },
+        {
           title: 'What is kept in your browser',
           body: [
             'When you are signed in, your browser holds one cookie that keeps you signed in (a refresh token, HttpOnly, sent only to our API, valid for 30 days or until you sign out). It is strictly necessary for the sign-in and not used for tracking.',

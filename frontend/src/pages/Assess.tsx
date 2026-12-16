@@ -6,6 +6,7 @@ import { assess } from '../api/assess'
 import { ApiError } from '../api/client'
 import { useSelection } from '../context/SelectionContext'
 import SaveToHistory from '../components/SaveToHistory'
+import InsertAchievements from '../components/InsertAchievements'
 import { useAuth } from '../context/AuthContext'
 import { listHistory } from '../api/history'
 import { findRole } from '../data/roles'
@@ -114,6 +115,8 @@ export default function Assess() {
             Compare with my latest saved result
           </label>
         )}
+
+        <InsertAchievements onInsert={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n${t}` : t))} />
 
         <form onSubmit={handleSubmit} className="space-y-3 print:hidden">
           <textarea

@@ -8,6 +8,7 @@
 | Session (refresh) tokens | 30 days or until sign-out |
 | Account and saved history | Until the person asks for erasure or deletes a result |
 | Company profile | Until the user clears it or asks for erasure |
+| Achievements and consent record | Until the user deletes an entry or asks for erasure |
 | Database backups | 4 weeks, then gone |
 | Unsaved result in the browser | Up to 1 hour (local storage) |
 
