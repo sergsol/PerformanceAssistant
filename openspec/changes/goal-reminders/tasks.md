@@ -24,6 +24,6 @@
 
 ## 4. Scheduling and launch (PR 4)
 
-- [ ] 4.1 `.github/workflows/reminders.yml`: daily cron plus manual dispatch, curl with retries, no secret in logs; verify with a dry-run input
-- [ ] 4.2 Launch notes in `docs/LAUNCH-ACCOUNTS.md`: set `REMINDERS_TOKEN` in Render and as a repo secret (owner does it), then `ENABLE_REMINDERS=true`
+- [x] 4.1 `.github/workflows/reminders.yml`: daily cron plus manual dispatch, curl with retries, no secret in logs; verify with a dry-run input
+- [x] 4.2 Launch notes in `docs/LAUNCH-ACCOUNTS.md`: set `REMINDERS_TOKEN` in Render and as a repo secret (owner does it), then `ENABLE_REMINDERS=true`
 - [ ] 4.3 Send one real test mail to the owner before enabling for users
