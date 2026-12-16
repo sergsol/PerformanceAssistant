@@ -13,6 +13,8 @@ from collections import defaultdict, deque
 
 
 class RateLimiter:
+    MAX_KEYS = 10_000  # bound memory: a client cannot grow the table without limit
+
     def __init__(self, limit: int, window_seconds: float = 3600.0) -> None:
         self.limit = limit
         self.window = window_seconds
@@ -24,6 +26,8 @@ class RateLimiter:
             return True
         now = time.monotonic()
         with self._lock:
+            if len(self._hits) >= self.MAX_KEYS:
+                self._evict(now)
             hits = self._hits[key]
             while hits and now - hits[0] > self.window:
                 hits.popleft()
@@ -31,6 +35,14 @@ class RateLimiter:
                 return False
             hits.append(now)
             return True
+
+    def _evict(self, now: float) -> None:
+        """Drop buckets whose hits have all expired; if that frees nothing, drop the oldest."""
+        for key in [k for k, h in self._hits.items() if not h or now - h[-1] > self.window]:
+            del self._hits[key]
+        if len(self._hits) >= self.MAX_KEYS:
+            for key in sorted(self._hits, key=lambda k: self._hits[k][-1])[: self.MAX_KEYS // 10]:
+                del self._hits[key]
 
 
 class DailyCap:

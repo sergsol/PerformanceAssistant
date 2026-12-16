@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import update
 from sqlmodel import Session, select
 
 from app.auth.tokens import create_access_token, hash_token, new_token
@@ -34,13 +35,23 @@ def create_magic_link(session: Session, email: str) -> str:
 
 
 def consume_magic_link(session: Session, token: str) -> str | None:
-    """Return the link's email if the token is valid, and mark it used. Single use."""
-    link = session.get(MagicLink, hash_token(token))
+    """Return the link's email if the token is valid, and mark it used. Single use.
+
+    The claim is one conditional UPDATE, so two simultaneous requests with the same token cannot
+    both succeed (a read-then-write check would let them).
+    """
+    token_hash = hash_token(token)
+    link = session.get(MagicLink, token_hash)
     if link is None or link.used_at is not None or _aware(link.expires_at) <= _now():
         return None
-    link.used_at = _now()
-    session.add(link)
+    claimed = session.execute(
+        update(MagicLink)
+        .where(MagicLink.token_hash == token_hash, MagicLink.used_at.is_(None))
+        .values(used_at=_now())
+    )
     session.commit()
+    if claimed.rowcount != 1:
+        return None
     return link.email
 
 
