@@ -9,6 +9,7 @@ import History from './pages/History'
 import Company from './pages/Company'
 import Achievements from './pages/Achievements'
 import Growth from './pages/Growth'
+import ReminderUnsubscribe from './pages/ReminderUnsubscribe'
 import AchievementsPrompt from './components/AchievementsPrompt'
 import WakeBanner from './components/WakeBanner'
 import { SelectionProvider } from './context/SelectionContext'
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/growth" element={<Growth />} />
           <Route path="/achievements" element={<Achievements />} />
           <Route path="/company" element={<Company />} />
+          <Route path="/reminders/unsubscribe" element={<ReminderUnsubscribe />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/auth/confirm" element={<AuthConfirm />} />
           {/* Unknown paths (including old /login, /register, /profile, /history) go to the start. */}

@@ -8,16 +8,18 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.auth.entitlements import require_achievements
-from app.auth.tokens import read_unsubscribe_token
-from app.db.models import ReminderPrefs, User
+from app.auth.tokens import make_unsubscribe_token, read_unsubscribe_token
+from app.db.models import ReminderPrefs, User, normalize_email
 from app.db.session import get_session
 from app.services import reminder_mail
 from app.settings import get_settings
 
 router = APIRouter(tags=["reminders"])
+# Included only when APP_ENV=test: lets UI tests open the unsubscribe page without a real mail.
+test_router = APIRouter(prefix="/api", include_in_schema=False)
 
 
 class ReminderSettings(BaseModel):
@@ -106,3 +108,11 @@ def run_reminders(
         raise HTTPException(status_code=401, detail="Unauthorized")
     today = datetime.now(UTC).date()
     return reminder_mail.run_due(session, request.app.state.mailer, settings, today, after)
+
+
+@test_router.get("/test/unsubscribe-token")
+def test_unsubscribe_token(email: str, session: Session = Depends(get_session)):
+    user = session.exec(select(User).where(User.email == normalize_email(email))).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"token": make_unsubscribe_token(user.id)}

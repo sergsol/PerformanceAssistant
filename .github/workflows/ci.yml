@@ -128,6 +128,8 @@ jobs:
           SECRET_KEY: test-secret-ci
           # Signed-in tier on, with the in-memory mail outbox (tests only).
           ENABLE_ACCOUNTS: "true"
+          ENABLE_REMINDERS: "true"
+          REMINDERS_TOKEN: test-reminders-token
           APP_ENV: test
           CORS_ORIGINS: http://localhost:8000
           FRONTEND_URL: http://localhost:8000
