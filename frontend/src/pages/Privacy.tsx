@@ -77,6 +77,13 @@ const SECTIONS: { title: string; body: string[] }[] = [
           ],
         },
         {
+          title: 'Email reminders (paid plan, optional)',
+          body: [
+            'If you turn reminders on, we store the date you agreed, how often you set goals, the months in which your company runs performance reviews (if you gave them), and a log of which kind of reminder we sent and when. We use this to avoid sending the same reminder twice.',
+            'Reminders are sent through our EU email provider, Scaleway. They contain only counts and a link, never the text of your goals or achievements. Every email has a link that turns reminders off, and you can turn them off on the Growth page at any time. They are off until you turn them on.',
+          ],
+        },
+        {
           title: 'What is kept in your browser',
           body: [
             'When you are signed in, your browser holds one cookie that keeps you signed in (a refresh token, HttpOnly, sent only to our API, valid for 30 days or until you sign out). It is strictly necessary for the sign-in and not used for tracking.',

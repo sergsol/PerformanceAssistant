@@ -7,6 +7,7 @@ import {
 } from '../api/growth'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_GROUPS } from '../data/roles'
+import RemindersCard from '../components/RemindersCard'
 
 const BAND: Record<string, string> = {
   Below: 'bg-red-100 text-red-800',
@@ -14,8 +15,8 @@ const BAND: Record<string, string> = {
   Exceeds: 'bg-indigo-100 text-indigo-800',
 }
 
-function DimensionCard({ d, onChange, onError }: {
-  d: DimensionView; onChange: () => Promise<void>; onError: (m: string) => void
+function DimensionCard({ d, period, onChange, onError }: {
+  d: DimensionView; period: 'month' | 'quarter'; onChange: () => Promise<void>; onError: (m: string) => void
 }) {
   const { request } = useAuth()
   const [picked, setPicked] = useState<Set<string>>(new Set(d.entries.map((e) => e.id)))
@@ -30,7 +31,7 @@ function DimensionCard({ d, onChange, onError }: {
     catch (e) { fail(e) } finally { setBusy(false) }
   }
   async function adopt(text: string) {
-    try { await addGoal(request, d.name, text); setSteps((s) => (s ? s.filter((x) => x !== text) : s)); await onChange() }
+    try { await addGoal(request, d.name, text, period); setSteps((s) => (s ? s.filter((x) => x !== text) : s)); await onChange() }
     catch (e) { fail(e) }
   }
 
@@ -81,7 +82,7 @@ function DimensionCard({ d, onChange, onError }: {
                 onChange={(ev) => void setGoalStatus(request, g.id, ev.target.checked ? 'done' : 'open').then(onChange).catch(fail)} />
               <span className={g.status === 'done' ? 'line-through text-slate-500' : ''}>{g.text}</span>
               <span className="ml-auto text-xs text-slate-500 whitespace-nowrap" data-testid="goal-progress">
-                {g.progress_entries} since adopted
+                {g.progress_entries} since adopted{g.due_on ? ` · due ${g.due_on}` : ''}
               </span>
               <button className="text-xs underline text-red-700" data-testid="goal-delete"
                 onClick={() => void deleteGoal(request, g.id).then(onChange).catch(fail)}>Remove</button>
@@ -119,6 +120,7 @@ export default function Growth() {
   const { user, loading: authLoading, isPaid, request } = useAuth()
   const [view, setView] = useState<GrowthView | null>(null)
   const [error, setError] = useState('')
+  const [period, setPeriod] = useState<'month' | 'quarter'>('month')
 
   const load = useCallback(async () => {
     try { setView(await getGrowth(request)) }
@@ -164,6 +166,7 @@ export default function Growth() {
             <p className="text-xs text-slate-500">
               Changing the target removes your adopted goals, because they belong to one level. Only the target and your goals are stored here.
             </p>
+            <RemindersCard />
             {view.target_role && !view.assessment_date && (
               <p data-testid="growth-no-assessment" className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2">
                 No saved result yet, so “now” is unknown. Run an assessment and save it to history to see your current level per area.
@@ -174,8 +177,18 @@ export default function Growth() {
                 Start your <Link to="/achievements" className="underline">achievements log</Link> to see evidence per area.
               </p>
             )}
+            {view.target_role && (
+              <label className="block text-sm">New goals are for
+                <select value={period} data-testid="goal-period"
+                  onChange={(e) => setPeriod(e.target.value as 'month' | 'quarter')}
+                  className="ml-2 border border-slate-300 rounded px-2 py-1 bg-white">
+                  <option value="month">this month</option>
+                  <option value="quarter">this quarter</option>
+                </select>
+              </label>
+            )}
             {view.dimensions.map((d) => (
-              <DimensionCard key={d.name + view.target_role} d={d} onChange={load} onError={setError} />
+              <DimensionCard key={d.name + view.target_role} d={d} period={period} onChange={load} onError={setError} />
             ))}
           </>
         )}

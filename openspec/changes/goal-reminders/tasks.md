@@ -17,13 +17,13 @@
 
 ## 3. Frontend (PR 3)
 
-- [ ] 3.1 Reminders card on the Growth page (consent checkbox, cadence, review months with the "we assume the first quarter" note, state); verify Playwright opt-in and opt-out
-- [ ] 3.2 Period picker when adding a goal; verify Playwright
-- [ ] 3.3 Unsubscribe confirmation page; verify Playwright using a link from the mail stub outbox
-- [ ] 3.4 Privacy page text; verify the existing privacy UI test is extended
+- [x] 3.1 Reminders card on the Growth page (consent checkbox, cadence, review months with the "we assume the first quarter" note, state); verify Playwright opt-in and opt-out
+- [x] 3.2 Period picker when adding a goal; verify Playwright
+- [x] 3.3 Unsubscribe confirmation page; verify Playwright using a link from the mail stub outbox
+- [x] 3.4 Privacy page text; verify the existing privacy UI test is extended
 
 ## 4. Scheduling and launch (PR 4)
 
-- [ ] 4.1 `.github/workflows/reminders.yml`: daily cron plus manual dispatch, curl with retries, no secret in logs; verify with a dry-run input
-- [ ] 4.2 Launch notes in `docs/LAUNCH-ACCOUNTS.md`: set `REMINDERS_TOKEN` in Render and as a repo secret (owner does it), then `ENABLE_REMINDERS=true`
+- [x] 4.1 `.github/workflows/reminders.yml`: daily cron plus manual dispatch, curl with retries, no secret in logs; verify with a dry-run input
+- [x] 4.2 Launch notes in `docs/LAUNCH-ACCOUNTS.md`: set `REMINDERS_TOKEN` in Render and as a repo secret (owner does it), then `ENABLE_REMINDERS=true`
 - [ ] 4.3 Send one real test mail to the owner before enabling for users

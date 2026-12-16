@@ -117,6 +117,8 @@ def create_app() -> FastAPI:
         app.include_router(api_growth.router)
         if settings.enable_reminders:
             app.include_router(api_reminders.router)
+            if settings.app_env == "test":
+                app.include_router(api_reminders.test_router)
         if settings.app_env == "test":
             app.include_router(api_auth.test_router)
     app.include_router(api.router)
