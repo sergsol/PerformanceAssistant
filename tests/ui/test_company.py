@@ -67,7 +67,11 @@ def test_result_names_the_company_context_only_when_a_profile_exists(page: Page)
     page.get_by_test_id("company-save").click()
     expect(page.get_by_test_id("company-status")).to_have_text("Saved")
 
-    _assess(page)
+    with page.expect_response(lambda r: r.url.endswith("/api/assess")) as got:
+        _assess(page)
+    sent = got.value.request.headers.get("authorization")
+    assert sent, "the assessment request carried no session"
+    assert got.value.json()["company_context_applied"] is True, got.value.text()
     expect(page.get_by_test_id("company-context-note")).to_be_visible()
 
 
