@@ -32,7 +32,7 @@ export default function Assess() {
   const [error, setError] = useState('')
   const [showTips, setShowTips] = useState(false)
   const [compareLatest, setCompareLatest] = useState(false)
-  const { isPaid, request } = useAuth()
+  const { isPaid, request, loading: authLoading } = useAuth()
   const { selection } = useSelection()
 
   // Nothing chosen yet (e.g. deep link): start at the role selector.
@@ -126,7 +126,7 @@ export default function Assess() {
             placeholder="Describe what you've been working on this performance cycle — include specific examples, numbers, and outcomes where you can."
             className="w-full border border-slate-300 rounded-lg px-3 py-3 text-base bg-white resize-y"
           />
-          <button disabled={loading || tooShort}
+          <button disabled={loading || tooShort || authLoading}
             className="w-full sm:w-auto bg-slate-900 text-white rounded-lg px-6 py-3 text-base font-medium disabled:opacity-60">
             {loading ? 'Assessing…' : 'Get assessment'}
           </button>

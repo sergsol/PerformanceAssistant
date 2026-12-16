@@ -35,7 +35,12 @@ def test_paid_account_saves_edits_and_clears_profile(page: Page):
     page.get_by_test_id("company-save").click()
     expect(page.get_by_test_id("company-status")).to_have_text("Saved")
 
-    page.reload()
+    with page.expect_response(
+        lambda r: r.url.endswith("/api/me/company") and r.request.method == "GET"
+    ) as got:
+        page.reload()
+    assert got.value.status == 200, got.value.text()
+    assert got.value.json()["stage"] == "startup", got.value.text()
     expect(page.get_by_test_id("company-stage")).to_have_value("startup")
     expect(page.get_by_test_id("company-eval")).to_have_value("Impact over output")
 
