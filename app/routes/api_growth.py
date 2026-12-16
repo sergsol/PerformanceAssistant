@@ -32,6 +32,7 @@ from app.schemas.growth import (
 )
 from app.scorecard.loader import load_scorecard
 from app.services import growth as growth_service
+from app.services import reminders as reminder_logic
 from app.services.llm import get_llm_client
 
 logger = logging.getLogger("growth")
@@ -127,6 +128,8 @@ def get_growth(user: User = Depends(require_achievements), session: Session = De
                     text=g.text,
                     status=g.status,
                     created_at=g.created_at,
+                    period=g.period,
+                    due_on=g.due_on,
                     progress_entries=progress,
                 )
             )
@@ -195,7 +198,14 @@ def add_goal(
     ).one()
     if count >= MAX_GOALS_PER_USER:
         raise HTTPException(status_code=409, detail="Goal limit reached. Remove old goals first.")
-    row = GrowthGoal(user_id=user.id, dimension=body.dimension, text=body.text)
+    cadence = "quarterly" if body.period == "quarter" else "monthly"
+    row = GrowthGoal(
+        user_id=user.id,
+        dimension=body.dimension,
+        text=body.text,
+        period=body.period,
+        due_on=reminder_logic.period_bounds(cadence, datetime.now(UTC).date())[1],
+    )
     session.add(row)
     session.commit()
     session.refresh(row)
@@ -205,6 +215,8 @@ def add_goal(
         text=row.text,
         status=row.status,
         created_at=row.created_at,
+        period=row.period,
+        due_on=row.due_on,
     )
 
 
@@ -229,6 +241,8 @@ def patch_goal(
         text=row.text,
         status=row.status,
         created_at=row.created_at,
+        period=row.period,
+        due_on=row.due_on,
     )
 
 

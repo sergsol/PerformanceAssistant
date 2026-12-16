@@ -6,7 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: "Base URL, e.g. https://performcompass.com"
+        description: "Site URL, e.g. https://performcompass.com"
+        required: false
+      api_url:
+        description: "API URL when it is a different host, e.g. https://api.performcompass.com"
         required: false
   schedule:
     - cron: "30 5 * * *"
@@ -19,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SMOKE_URL: ${{ inputs.url || vars.SMOKE_URL }}
+      # Site and API are separate hosts in production; leave unset for a single server.
+      SMOKE_API_URL: ${{ inputs.api_url || vars.SMOKE_API_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,6 +34,17 @@ jobs:
       - name: No URL configured
         if: env.SMOKE_URL == ''
         run: echo "Set the SMOKE_URL repository variable or pass a url input." >> "$GITHUB_STEP_SUMMARY"
-      - name: Smoke test
+      - name: Install Chromium
         if: env.SMOKE_URL != ''
-        run: pytest tests/smoke -v -m smoke --no-header
+        run: playwright install --with-deps chromium
+      # Read-only: no assessment is submitted, nobody signs in, analytics requests are blocked.
+      - name: Smoke test (API + browser)
+        if: env.SMOKE_URL != ''
+        run: pytest tests/smoke -v -m smoke --no-header --tracing retain-on-failure --screenshot only-on-failure
+      - name: Upload traces (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-traces
+          path: test-results/
+          retention-days: 7

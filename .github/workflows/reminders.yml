@@ -1,0 +1,50 @@
+# Daily goal-reminder run. Calls the protected endpoint on the API; the app decides who is due
+# and records every send, so a second run on the same day sends nothing twice.
+name: Reminders
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      REMINDERS_TOKEN: ${{ secrets.REMINDERS_TOKEN }}
+      API_URL: ${{ vars.API_URL || 'https://api.performcompass.com' }}
+    steps:
+      - name: Check configuration
+        run: |
+          if [ -z "$REMINDERS_TOKEN" ]; then
+            echo "REMINDERS_TOKEN secret is not set; reminders are not switched on yet." >> "$GITHUB_STEP_SUMMARY"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Send due reminders
+        if: env.SKIP != '1'
+        run: |
+          after=""
+          for page in $(seq 1 20); do
+            ok=""
+            for attempt in 1 2 3; do
+              # The free backend sleeps; the first call can time out while it wakes up.
+              code=$(curl -sS -m 90 -o resp.json -w '%{http_code}' -X POST \
+                -H "Authorization: Bearer $REMINDERS_TOKEN" \
+                "$API_URL/api/internal/reminders/run${after:+?after=$after}") || code=000
+              if [ "$code" = "200" ]; then ok=1; break; fi
+              if [ "$code" = "401" ] || [ "$code" = "404" ]; then
+                echo "Endpoint answered $code: check REMINDERS_TOKEN and ENABLE_REMINDERS on the backend."
+                exit 1
+              fi
+              echo "Attempt $attempt failed with HTTP $code; retrying in 60 s"
+              sleep 60
+            done
+            [ -n "$ok" ] || { echo "Giving up after 3 attempts"; exit 1; }
+            python3 -c "import json;d=json.load(open('resp.json'));print('processed',d['processed'],'sent',d['sent'],'failed',d['failed'])" | tee -a "$GITHUB_STEP_SUMMARY"
+            after=$(python3 -c "import json;print(json.load(open('resp.json'))['next_after'] or '')")
+            [ -n "$after" ] || break
+          done

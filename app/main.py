@@ -18,7 +18,15 @@ from app.observability import (
     log_event,
     setup_logging,
 )
-from app.routes import api, api_achievements, api_auth, api_company, api_growth, api_history
+from app.routes import (
+    api,
+    api_achievements,
+    api_auth,
+    api_company,
+    api_growth,
+    api_history,
+    api_reminders,
+)
 from app.services.ratelimit import DailyCap, RateLimiter
 from app.settings import get_settings
 
@@ -70,6 +78,13 @@ def create_app() -> FastAPI:
             )
         if settings.secret_key == "dev-only-change-me" or len(settings.secret_key) < 32:
             raise RuntimeError("SECRET_KEY must be set to a random value of 32+ characters")
+    if (
+        settings.enable_reminders
+        and settings.enable_accounts
+        and settings.app_env != "test"
+        and not settings.reminders_token
+    ):
+        raise RuntimeError("Set REMINDERS_TOKEN when ENABLE_REMINDERS is true")
     # Cookies (the refresh token) are used only when accounts are enabled.
     app.add_middleware(
         CORSMiddleware,
@@ -87,6 +102,9 @@ def create_app() -> FastAPI:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+        )
         if request.url.path.startswith("/api"):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -97,6 +115,10 @@ def create_app() -> FastAPI:
         app.include_router(api_company.router)
         app.include_router(api_achievements.router)
         app.include_router(api_growth.router)
+        if settings.enable_reminders:
+            app.include_router(api_reminders.router)
+            if settings.app_env == "test":
+                app.include_router(api_reminders.test_router)
         if settings.app_env == "test":
             app.include_router(api_auth.test_router)
     app.include_router(api.router)

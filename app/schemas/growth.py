@@ -23,6 +23,7 @@ class GoalIn(BaseModel):
 
     dimension: str = Field(min_length=1, max_length=120)
     text: str = Field(min_length=1, max_length=300)
+    period: Literal["month", "quarter"] = "month"  # the goal is due at the end of this period
 
     @field_validator("text")
     @classmethod
@@ -46,6 +47,8 @@ class GoalOut(BaseModel):
     text: str
     status: str
     created_at: datetime
+    period: str | None = None
+    due_on: date | None = None
     progress_entries: int = 0
 
 

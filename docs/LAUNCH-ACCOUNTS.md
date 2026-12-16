@@ -38,9 +38,11 @@ empty or `SECRET_KEY` is weak, so a half-configured launch fails loudly instead 
    Add the secret `BACKUP_DATABASE_URL` (plain `postgresql://` Neon URL) in GitHub, Settings,
    Secrets and variables, Actions. Run the Backup workflow once by hand.
    Restore test: `age -d -i backup-key.txt db.dump.age > db.dump` then `pg_restore -d <empty db> db.dump`.
-3. Smoke test: set the repository variable `SMOKE_URL` (for example `https://performcompass.com`)
-   or run the Smoke workflow with a URL. It checks the site, `/api/health/db` and refused anonymous
-   access. The signed-in flow (sign in, save, delete) runs only on a staging server started with
+3. Smoke test: set the repository variables `SMOKE_URL` (`https://performcompass.com`) and, because
+   the API is a separate host, `SMOKE_API_URL` (`https://api.performcompass.com`), or run the Smoke
+   workflow with those inputs. It checks the site, `/api/health/db`, refused anonymous access and,
+   in a real browser, the home page, deep links (SPA rewrite) and site-to-API CORS. It is read-only
+   and blocks analytics, so the nightly run creates no data and no visits. The signed-in flow (sign in, save, delete) runs only on a staging server started with
    `APP_ENV=test`, which exposes a test mail outbox. Never set `APP_ENV=test` in production.
 4. Open the live-model eval cases that were deferred (company profile and growth suggestions) with a
    real LLM key.
@@ -54,7 +56,29 @@ empty or `SECRET_KEY` is weak, so a half-configured launch fails loudly instead 
    `python -m app.admin set-plan you@example.com paid` (Render shell).
 4. Run the Smoke workflow against production.
 
-## 5. Roll back
+## 5. Goal reminders (optional, after accounts are live)
+
+Paid users can opt in to reminder emails (set goals, monthly check-in, review season). Everything
+is off until you do these steps, and none of them costs money.
+
+1. Invent a long random token yourself (for example `openssl rand -hex 32`) and enter it in two
+   places, never in git or chat: Render, backend service, `REMINDERS_TOKEN`; and GitHub, Settings,
+   Secrets and variables, Actions, secret `REMINDERS_TOKEN`.
+2. Check that `MAIL_API_KEY`, `MAIL_PROJECT_ID` and `MAIL_FROM` are set on the backend (the same
+   mail setup that sends sign-in links). Optional: repository variable `API_URL` if the API is not
+   at `https://api.performcompass.com`.
+3. Set `ENABLE_REMINDERS=true` on the backend and deploy. Alembic migration 0005 runs in pre-deploy.
+4. Opt in yourself on the Growth page (paid plan), then run the Reminders workflow once by hand
+   (Actions, Reminders, Run workflow). It only sends what is due that day, so a first real mail may
+   not arrive until a month boundary. To see a mail sooner, check the run summary, or ask for a
+   one-off test mail before inviting users.
+5. The workflow runs daily at 07:00 UTC. Turn reminders off for everyone by setting
+   `ENABLE_REMINDERS=false` (the Growth card disappears and the endpoint returns 404).
+
+Check in Scaleway that the first mail has SPF/DKIM pass and the `List-Unsubscribe` header
+(the API sends it as `additional_headers`; confirm once on a real mail).
+
+## 6. Roll back
 
 Set `VITE_ACCOUNTS=false` and redeploy the static site (sign-in disappears), then
 `ENABLE_ACCOUNTS=false` on the backend. Data stays in Neon; the free tier works exactly as before.
