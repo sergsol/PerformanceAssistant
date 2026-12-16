@@ -47,10 +47,3 @@ export interface Comparison {
 export interface AssessResponse extends AssessResult {
   comparison?: Comparison | null
 }
-
-export interface ExportEnvelope {
-  schema_version: number
-  exported_at: string
-  scorecard_role: string | null
-  result: AssessResult
-}
