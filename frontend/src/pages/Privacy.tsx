@@ -4,7 +4,7 @@ import { ACCOUNTS_ENABLED } from '../api/auth'
 
 const CONTACT = 'https://github.com/sergsol/PerformanceAssistant/issues'
 const PRIVACY_EMAIL = 'privacy@performcompass.com'
-const CONTROLLER = 'Testing Serhii Soloshchenko (NIP 5223234453)'
+const CONTROLLER = 'Testing Serhii Soloshchenko (NIP 5223234453), ul. Ogniowa 4/52, Warszawa, Poland'
 
 const SECTIONS: { title: string; body: string[] }[] = [
   {
