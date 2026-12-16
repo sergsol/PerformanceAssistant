@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hmac
 import uuid
 from datetime import UTC, datetime
 
@@ -10,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 
+from app.auth.bearer import token_matches
 from app.auth.entitlements import require_achievements
 from app.auth.tokens import make_unsubscribe_token, read_unsubscribe_token
 from app.db.models import ReminderPrefs, User, normalize_email
@@ -103,8 +103,7 @@ def run_reminders(
     token = settings.reminders_token
     if not token:
         raise HTTPException(status_code=404, detail="Not found")
-    supplied = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
-    if not hmac.compare_digest(supplied, token):
+    if not token_matches(request, token):
         raise HTTPException(status_code=401, detail="Unauthorized")
     today = datetime.now(UTC).date()
     return reminder_mail.run_due(session, request.app.state.mailer, settings, today, after)

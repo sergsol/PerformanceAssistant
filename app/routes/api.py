@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import hmac
 import logging
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from app.auth.bearer import token_matches
 from app.auth.entitlements import can_use_company_profile, optional_user
 from app.db.models import CompanyProfile, User
 from app.observability import metrics
@@ -61,8 +61,7 @@ def scorecard_dimensions(role: str) -> list[str]:
 def get_metrics(request: Request) -> dict:
     """Aggregate, PII-free counters. Disabled unless METRICS_TOKEN is set."""
     token = get_settings().metrics_token
-    supplied = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
-    if not token or not hmac.compare_digest(supplied, token):
+    if not token_matches(request, token):
         raise HTTPException(status_code=404, detail="Not found")
     cap: DailyCap | None = getattr(request.app.state, "daily_cap", None)
     snap = metrics.snapshot()
