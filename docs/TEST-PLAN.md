@@ -9,7 +9,7 @@ the anonymous flow, sign-in, history, growth, achievements and company.
 1. **Production smoke was blind to the real topology.** Site and API are separate hosts, but the smoke
    test used one URL, so against production `/api/*` returned the SPA's HTML. It also had no browser
    check (SPA rewrite, CORS). Fixed in the first PR (`SMOKE_API_URL`, nightly read-only Playwright).
-2. **CI failure artifacts are empty.** The UI job uploads `playwright-report/`, which pytest-playwright
+2. **CI failure artifacts were empty (fixed).** The UI job uploads `playwright-report/`, which pytest-playwright
    never writes. Needs `--tracing retain-on-failure --screenshot only-on-failure` and `test-results/`.
 3. **API contract fuzzing is unused.** `schemathesis` is a dev dependency but no test uses it. Add a
    stateless run over the OpenAPI schema (no 5xx, schema-conformant responses) against the stub LLM.
@@ -18,7 +18,7 @@ the anonymous flow, sign-in, history, growth, achievements and company.
    security headers on error responses, oversized bodies on every write route.
 5. **Responsive and accessibility checks.** No mobile viewport run and no axe scan. Add a mobile
    project for the key flows and an axe check on home, assess, sign-in, privacy.
-6. **Coverage gate.** Report coverage in CI and fail under a floor (currently 96%) so it cannot rot.
+6. **Coverage gate (added, floor 94%).** Report coverage in CI and fail under a floor (currently 96%) so it cannot rot.
 7. **Remaining uncovered lines** (`app/admin.py` CLI paths, `app/main.py` 38-45 and 105-115,
    `services/growth.py`, Gemini client error path): cheap unit tests.
 
