@@ -77,7 +77,7 @@ export default function SignIn() {
                 <GoogleButton onCredential={onGoogle} />
               </div>
 
-              <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-slate-400" role="separator">
+              <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-slate-600" role="separator">
                 <span className="h-px flex-1 bg-slate-200" />or with email<span className="h-px flex-1 bg-slate-200" />
               </div>
 

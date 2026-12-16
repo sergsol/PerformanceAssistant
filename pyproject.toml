@@ -26,6 +26,7 @@ dev = [
     "pytest-cov>=5.0",
     "playwright>=1.48",
     "pytest-playwright>=0.5",
+    "axe-playwright-python>=0.1.4",
     "schemathesis>=3.38",
     "deepeval>=1.5",
     "ruff>=0.7",
