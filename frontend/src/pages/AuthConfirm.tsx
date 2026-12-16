@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Nav from '../components/Nav'
 import { verifyMagicLink } from '../api/auth'
 import { useAuth } from '../context/AuthContext'
+import { readDraft } from '../api/history'
 
 // The token sits in the URL fragment, so it never reaches server logs or Referer headers.
 // Signing in needs a button press: mail scanners that open the link must not use it up.
@@ -20,7 +21,7 @@ export default function AuthConfirm() {
     try {
       setSession(await verifyMagicLink(token))
       window.history.replaceState(null, '', '/auth/confirm')
-      navigate('/')
+      navigate(readDraft() ? '/history' : '/')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign-in failed')
       setBusy(false)

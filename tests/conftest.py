@@ -44,3 +44,32 @@ def fresh_db(request: pytest.FixtureRequest):
 @pytest.fixture
 def client():
     return TestClient(create_app())
+
+
+def _sign_in(app, email: str, plan: str = "free") -> tuple[TestClient, dict]:
+    """A fresh client for one user, signed in through the real magic-link flow.
+
+    Returns (client, auth_headers). Each user gets their own cookie jar.
+    """
+    import re
+
+    from sqlmodel import Session
+
+    from app.admin import set_plan
+
+    c = TestClient(app)
+    assert c.post("/api/auth/magic/request", json={"email": email}).status_code == 202
+    outbox = [m for m in c.get("/api/test/outbox").json() if m["to"] == email.lower()]
+    token = re.search(r"#token=([\w-]+)", outbox[-1]["text"]).group(1)
+    resp = c.post("/api/auth/magic/verify", json={"token": token})
+    assert resp.status_code == 200, resp.text
+    if plan != "free":
+        with Session(engine) as s:
+            assert set_plan(s, email, plan)
+    return c, {"Authorization": f"Bearer {resp.json()['access_token']}"}
+
+
+@pytest.fixture
+def sign_in():
+    """Fixture form of the sign-in helper: `sign_in(app, email, plan="paid")`."""
+    return _sign_in

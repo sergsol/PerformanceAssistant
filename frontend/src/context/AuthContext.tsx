@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react'
 import * as auth from '../api/auth'
 
 interface AuthState {
@@ -7,6 +7,9 @@ interface AuthState {
   loading: boolean
   setSession: (s: auth.SessionResponse) => void
   signOut: () => Promise<void>
+  /** Authenticated request that refreshes the session once on 401. */
+  request: <T>(path: string, init?: RequestInit) => Promise<T>
+  isPaid: boolean
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -20,6 +23,8 @@ const hasHint = () => localStorage.getItem(HINT) === '1'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSessionState] = useState<auth.SessionResponse | null>(null)
   const [loading, setLoading] = useState(auth.ACCOUNTS_ENABLED && hasHint())
+  const tokenRef = useRef<string | null>(null)
+  tokenRef.current = session?.access_token ?? null
 
   useEffect(() => {
     if (!auth.ACCOUNTS_ENABLED || !hasHint()) return
@@ -33,13 +38,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try { await auth.signOutRequest() } finally { localStorage.removeItem(HINT); setSessionState(null) }
   }, [])
 
+  const request = useCallback(<T,>(path: string, init: RequestInit = {}) =>
+    auth.bearerFetch<T>(path, init, tokenRef.current, async () => {
+      try {
+        const fresh = await auth.refreshSession()
+        tokenRef.current = fresh.access_token
+        setSessionState(fresh)
+        return fresh.access_token
+      } catch {
+        localStorage.removeItem(HINT)
+        setSessionState(null)
+        return null
+      }
+    }), [])
+
   const value = useMemo<AuthState>(() => ({
     user: session?.user ?? null,
     accessToken: session?.access_token ?? null,
     loading,
     setSession: (s) => { localStorage.setItem(HINT, '1'); setSessionState(s) },
     signOut,
-  }), [session, loading, signOut])
+    request,
+    isPaid: session?.user.plan === 'paid',
+  }), [session, loading, signOut, request])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

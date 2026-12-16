@@ -175,6 +175,7 @@ def test_reusing_a_rotated_refresh_token_revokes_the_family(client):
     old = client.cookies.get(COOKIE)
     client.post("/api/auth/refresh")
     newest = client.cookies.get(COOKIE)
+    _age_revocations(seconds=60)  # past the short race grace
     # An attacker replays the old token.
     assert (
         TestClient(client.app).post("/api/auth/refresh", cookies={COOKIE: old}).status_code == 401
@@ -186,6 +187,24 @@ def test_reusing_a_rotated_refresh_token_revokes_the_family(client):
     )
     with Session(engine) as s:
         assert all(r.revoked_at is not None for r in s.exec(select(RefreshToken)))
+
+
+def _age_revocations(seconds: int) -> None:
+    with Session(engine) as s:
+        for r in s.exec(select(RefreshToken)):
+            if r.revoked_at is not None:
+                r.revoked_at = r.revoked_at - timedelta(seconds=seconds)
+                s.add(r)
+        s.commit()
+
+
+def test_a_refresh_that_races_a_rotation_is_not_treated_as_theft(client):
+    _sign_in_by_email(client)
+    old = client.cookies.get(COOKIE)
+    assert client.post("/api/auth/refresh").status_code == 200
+    # A second tab still holds the old cookie and refreshes a moment later.
+    other = TestClient(client.app)
+    assert other.post("/api/auth/refresh", cookies={COOKIE: old}).status_code == 200
 
 
 def test_logout_revokes_the_session(client):
@@ -232,7 +251,12 @@ def test_no_password_routes_exist(client, path):
 
 def test_test_outbox_is_absent_outside_the_test_env(monkeypatch):
     monkeypatch.setattr(get_settings(), "app_env", "production")
-    resp = TestClient(create_app()).get("/api/test/outbox")
+    app = create_app()
+    forbidden = TestClient(app).post("/api/test/set-plan", json={"email": "a@b.co", "plan": "paid"})
+    assert forbidden.status_code in (404, 405) or "text/html" in forbidden.headers.get(
+        "content-type", ""
+    )
+    resp = TestClient(app).get("/api/test/outbox")
     # Without the route: 404, or the SPA's HTML when a frontend build exists. Never the outbox.
     assert resp.status_code == 404 or "text/html" in resp.headers.get("content-type", "")
 

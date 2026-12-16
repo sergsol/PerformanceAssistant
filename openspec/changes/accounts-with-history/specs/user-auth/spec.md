@@ -47,7 +47,7 @@ Magic-link requests SHALL be limited to 5 per hour per address and per client IP
 - **THEN** the response is 429 and no email is sent
 
 ### Requirement: Sessions
-The backend SHALL issue a 15-minute access token and a 30-day refresh token that is stored only as a hash and rotated on each use. Reuse of an already rotated refresh token SHALL revoke the whole token family. Sign-out SHALL revoke the current family.
+The backend SHALL issue a 15-minute access token and a 30-day refresh token that is stored only as a hash and rotated on each use. Reuse of an already rotated refresh token SHALL revoke the whole token family, except within 10 seconds of the rotation, when it is accepted once more so that two tabs refreshing at the same moment do not sign the user out. Sign-out SHALL revoke the current family.
 
 #### Scenario: Refresh reuse
 - **WHEN** a rotated refresh token is presented again

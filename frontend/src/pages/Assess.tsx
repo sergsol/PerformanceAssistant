@@ -1,14 +1,16 @@
-import { useState, useRef, FormEvent, ChangeEvent } from 'react'
+import { useState, FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { trackEvent } from '../analytics'
 import Nav from '../components/Nav'
 import { assess } from '../api/assess'
 import { ApiError } from '../api/client'
 import { useSelection } from '../context/SelectionContext'
+import SaveToHistory from '../components/SaveToHistory'
+import { useAuth } from '../context/AuthContext'
+import { listHistory } from '../api/history'
 import { findRole } from '../data/roles'
 import { tipsFor } from '../data/tips'
 import ComparisonView from '../components/ComparisonView'
-import { downloadResult, readPreviousResult } from '../lib/exportResult'
 import type { AssessResponse, AssessResult } from '../types'
 
 const BAND_COLOR: Record<string, string> = {
@@ -29,9 +31,8 @@ export default function Assess() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [showTips, setShowTips] = useState(false)
-  const [previous, setPrevious] = useState<{ name: string; result: AssessResult } | null>(null)
-  const [prevError, setPrevError] = useState('')
-  const fileRef = useRef<HTMLInputElement>(null)
+  const [compareLatest, setCompareLatest] = useState(false)
+  const { isPaid, request } = useAuth()
   const { selection } = useSelection()
 
   // Nothing chosen yet (e.g. deep link): start at the role selector.
@@ -43,33 +44,22 @@ export default function Assess() {
   const chars = text.trim().length
   const tooShort = chars < MIN_CHARS
 
-  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    setPrevError('')
-    if (!file) return
-    try {
-      setPrevious({ name: file.name, result: await readPreviousResult(file) })
-    } catch (err) {
-      setPrevious(null)
-      setPrevError(err instanceof Error ? err.message : 'Could not read the file')
-    }
-  }
-
-  function clearPrevious() {
-    setPrevious(null); setPrevError('')
-    if (fileRef.current) fileRef.current.value = ''
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setLoading(true); setError(''); setResult(null)
     try {
+      // Paid users can compare with their latest saved result; the server keeps no state for this.
+      let prev: AssessResult | null = null
+      if (compareLatest && isPaid) {
+        const latest = (await listHistory(request, 1))[0]
+        if (latest) prev = latest.result
+      }
       const r = await assess({
         self_report: text,
         scorecard_role: selection!.scorecardKey,
         company: selection!.company || null,
         tech_context: selection!.techContext || null,
-        previous_result: previous?.result ?? null,
+        previous_result: prev,
       })
       setResult(r)
       trackEvent('assessment_completed', { role: selection!.scorecardKey })
@@ -113,23 +103,13 @@ export default function Assess() {
           </div>
         )}
 
-        <div className="mb-4 print:hidden text-sm" data-testid="previous-upload">
-          <label className="block text-slate-600 mb-1" htmlFor="previous-file">
-            Have a result from an earlier run? Upload it to see what changed (optional).
+        {isPaid && (
+          <label className="mb-4 print:hidden flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={compareLatest} onChange={(e) => setCompareLatest(e.target.checked)}
+              data-testid="compare-latest" />
+            Compare with my latest saved result
           </label>
-          <input id="previous-file" ref={fileRef} type="file" accept="application/json,.json"
-            onChange={handleFile} className="text-sm" />
-          {previous && (
-            <p className="mt-1 text-emerald-700">
-              Loaded: {previous.name}{' '}
-              <button type="button" onClick={clearPrevious} className="underline text-slate-600">remove</button>
-            </p>
-          )}
-          {prevError && <p className="mt-1 text-red-600" role="alert">{prevError}</p>}
-          <p className="mt-1 text-xs text-slate-500">
-            The file is processed in memory and never stored on our servers.
-          </p>
-        </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-3 print:hidden">
           <textarea
@@ -167,15 +147,12 @@ export default function Assess() {
         {result && (
           <div className="mt-6">
             <div className="flex gap-2 mb-3 print:hidden">
-              <button type="button" onClick={() => downloadResult(result, selection!.scorecardKey)}
-                className="border border-slate-300 bg-white rounded-lg px-4 py-2 text-sm">
-                Download result (.json)
-              </button>
               <button type="button" onClick={() => window.print()}
                 className="border border-slate-300 bg-white rounded-lg px-4 py-2 text-sm">
                 Save as PDF
               </button>
             </div>
+            <SaveToHistory result={result} role={selection!.scorecardKey} />
             {result.comparison && <ComparisonView comparison={result.comparison} />}
             {result.evidence_level === 'low' && (
               <div role="alert" data-testid="low-evidence-warning"

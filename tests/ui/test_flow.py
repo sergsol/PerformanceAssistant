@@ -69,7 +69,7 @@ def test_first_page_is_role_selector_not_login(page: Page):
     assert page.locator("input[type=password]").count() == 0
 
 
-@pytest.mark.parametrize("path", ["/login", "/register", "/profile", "/history"])
+@pytest.mark.parametrize("path", ["/login", "/register", "/profile"])
 def test_legacy_account_urls_land_on_role_selector(page: Page, path: str):
     page.goto(f"{BASE}{path}")
     expect(page.get_by_text("1. Your role")).to_be_visible()
@@ -92,10 +92,15 @@ def test_qa_flow_without_account_end_to_end(page: Page):
     pick_role(page, "QA Engineer", "Senior QA Engineer")
     page.wait_for_url(f"{BASE}/assess")
     expect(page.get_by_text("Senior QA Engineer").first).to_be_visible()
+    # Free tier: no file import before assessing.
+    expect(page.locator("input[type=file]")).to_have_count(0)
 
     submit_report(page)
     text = page.inner_text("body")
     assert "Overall verdict" in text
+    # Print is the only way to keep a result: no JSON download.
+    expect(page.get_by_role("button", name=re.compile("json", re.I))).to_have_count(0)
+    expect(page.get_by_role("button", name="Save as PDF")).to_be_visible()
     assert "trending" in text.lower()
     for dim in [
         "Technical execution & automation",
