@@ -27,3 +27,5 @@ tailwindcss
 .DS_Store
 node_modules/
 local.db
+test-results/
+.coverage
