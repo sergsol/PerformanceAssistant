@@ -13,12 +13,13 @@ const field = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-base bg-
 export default function Company() {
   const { user, loading: authLoading, isPaid, request } = useAuth()
   const [form, setForm] = useState<CompanyProfile>(EMPTY)
+  const [loaded, setLoaded] = useState(false)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!user || !isPaid) return
-    getCompany(request).then(setForm).catch((e) => setError(e instanceof Error ? e.message : 'Could not load'))
+    getCompany(request).then((p) => { setForm(p); setLoaded(true) }).catch((e) => setError(e instanceof Error ? e.message : 'Could not load'))
   }, [user, isPaid, request])
 
   if (!ACCOUNTS_ENABLED) return <Navigate to="/" replace />
@@ -49,6 +50,8 @@ export default function Company() {
           </div>
         ) : (
           <form onSubmit={save} className="space-y-3" data-testid="company-form">
+            {/* Locked until the saved profile has loaded, so a late response cannot overwrite edits. */}
+            <fieldset disabled={!loaded} className="space-y-3 border-0 p-0 m-0 min-w-0">
             <p className="text-sm text-slate-600">
               Tell us about your company so your assessment is judged against realistic expectations. It is sent
               to the AI model with your assessments, never shared otherwise, and you can edit or clear it any time.
@@ -86,6 +89,7 @@ export default function Company() {
                 className="border border-slate-300 bg-white rounded-lg px-4 py-2 text-sm">Clear profile</button>
               {status && <span data-testid="company-status" className="text-sm text-emerald-700">{status}</span>}
             </div>
+            </fieldset>
             {error && <p className="text-sm text-red-600">{error}</p>}
           </form>
         )}
