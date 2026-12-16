@@ -305,3 +305,16 @@ def test_goal_gets_period_and_due_date(app, paid):
     today = datetime.now(UTC).date()
     due = date.fromisoformat(r.json()["due_on"])
     assert r.json()["period"] == "quarter" and due >= today and due - today < timedelta(days=93)
+
+
+def test_run_endpoint_refuses_a_bare_token_and_other_schemes(app, client):
+    for bad in (
+        "test-reminders-token",
+        "Basic test-reminders-token",
+        "bearer test-reminders-token",
+    ):
+        assert client.post(RUN, headers={"Authorization": bad}).status_code == 401
+    assert (
+        client.post(RUN, headers={"Authorization": "Bearer tést".encode("latin-1")}).status_code
+        == 401
+    )
