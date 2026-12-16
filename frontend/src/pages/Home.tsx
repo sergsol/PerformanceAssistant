@@ -1,4 +1,5 @@
 import { ANALYTICS_ENABLED } from '../analytics'
+import { ACCOUNTS_ENABLED } from '../api/auth'
 import { useState, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Link } from 'react-router-dom'
@@ -82,7 +83,7 @@ export default function Home() {
         </form>
 
         <p data-testid="privacy-note" className="text-xs text-slate-600 mt-8 bg-white border border-slate-200 rounded-lg px-3 py-2">
-          🔒 Private by design: no accounts, no database, {ANALYTICS_ENABLED ? 'only cookieless visit counts' : 'no analytics'}. What you write is sent to an AI model once to
+          🔒 Private by design: {ACCOUNTS_ENABLED ? 'sign-in is optional and what you write is never saved' : 'no accounts, no database'}, {ANALYTICS_ENABLED ? 'only cookieless visit counts' : 'no analytics'}. What you write is sent to an AI model once to
           generate your assessment and is not stored by this app. Please don't include confidential company or personal details.{' '}
           <Link to="/privacy" className="underline" data-testid="privacy-link">Privacy &amp; GDPR</Link>
         </p>

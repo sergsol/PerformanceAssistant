@@ -1,16 +1,26 @@
 import Nav from '../components/Nav'
 import { ANALYTICS_ENABLED, ANALYTICS_PROVIDER } from '../analytics'
+import { ACCOUNTS_ENABLED } from '../api/auth'
 
 const CONTACT = 'https://github.com/sergsol/PerformanceAssistant/issues'
+const PRIVACY_EMAIL = 'privacy@performcompass.com'
+const CONTROLLER = 'Testing Serhii Soloshchenko (NIP 5223234453)'
 
 const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: 'Short version',
-    body: [
-      ANALYTICS_ENABLED
-        ? 'Performance Assistant has no accounts, no database of user content and no cookies. What you type is used once to generate your assessment and is not saved by this app. The site uses cookieless, aggregate visit statistics that never include what you type.'
-        : 'Performance Assistant has no accounts, no database of user content, no cookies and no analytics. What you type is used once to generate your assessment and is not saved by this app.',
-    ],
+    body: ACCOUNTS_ENABLED
+      ? [
+          'There are two ways to use Performance Assistant. Without an account, nothing you type is saved: it is used once to generate your assessment. If you sign in, we store your email address and basic account data. On the paid plan we also store the assessment results you choose to save, but never the text you wrote to get them.',
+          ANALYTICS_ENABLED
+            ? 'The site uses cookieless, aggregate visit statistics that never include what you type.'
+            : 'The site uses no analytics.',
+        ]
+      : [
+          ANALYTICS_ENABLED
+            ? 'Performance Assistant has no accounts, no database of user content and no cookies. What you type is used once to generate your assessment and is not saved by this app. The site uses cookieless, aggregate visit statistics that never include what you type.'
+            : 'Performance Assistant has no accounts, no database of user content, no cookies and no analytics. What you type is used once to generate your assessment and is not saved by this app.',
+        ],
   },
   {
     title: 'What happens to what you type',
@@ -32,6 +42,44 @@ const SECTIONS: { title: string; body: string[] }[] = [
       'To stop abuse, your IP address is held in the server’s memory for up to one hour to count requests, then discarded. It is not written to a database. Our hosting and network providers (Render and Cloudflare) process IP addresses and request metadata in their own server logs under their own policies.',
     ],
   },
+  ...(ACCOUNTS_ENABLED
+    ? [
+        {
+          title: 'Signing in and your account',
+          body: [
+            'Signing in is optional and free. You can use Google sign-in or an email link; there are no passwords. For the account we store your email address, the sign-in method, your plan, the dates of creation and last sign-in, and, for each device you are signed in on, a hashed session token.',
+            'If you sign in with Google, Google tells us your email address and a stable account identifier; we receive nothing else from your Google account. If you use an email link, the link is valid for 15 minutes, works once, and only its hash is stored. The email is sent through Scaleway, a transactional email provider in the EU.',
+          ],
+        },
+        {
+          title: 'Saved history (paid plan)',
+          body: [
+            'On the paid plan you can save an assessment result to your history. We store the result (ratings, summary, recommendations), the role, the date and an optional label you give it. We do not store the text you wrote, and we remove the quoted excerpts of your text from the result before saving. History can be viewed and printed; it cannot be downloaded or imported.',
+            'You can delete any saved result at any time from the History page.',
+          ],
+        },
+        {
+          title: 'What is kept in your browser',
+          body: [
+            'When you are signed in, your browser holds one cookie that keeps you signed in (a refresh token, HttpOnly, sent only to our API, valid for 30 days or until you sign out). It is strictly necessary for the sign-in and not used for tracking.',
+            'Two small items are kept in local storage: a marker that tells the page whether to look for a session, and, if you were not signed in when you got a result, that unsaved result for up to one hour so you can save it after signing in. Signing out removes the marker; the unsaved result is removed after saving or after one hour.',
+          ],
+        },
+        {
+          title: 'Where your data is stored, and for how long',
+          body: [
+            'Account data and saved history are stored in a PostgreSQL database hosted by Neon in Frankfurt (EU). The application runs on Render in Frankfurt, with Cloudflare in front for DNS.',
+            'We keep an account until you ask us to erase it. Encrypted database backups are kept for 4 weeks, so erased data can remain in backups for up to that time and is then gone. We do not automatically delete inactive accounts.',
+          ],
+        },
+        {
+          title: 'Who processes data for us',
+          body: [
+            'Render (hosting, EU), Neon (database, EU), Cloudflare (DNS and network), Scaleway (sign-in emails, EU), Google (sign-in, only if you choose it), and the AI provider that generates your assessment (see above; it may process data outside the EU/EEA). Each handles data under its own terms and our agreements with it.',
+          ],
+        },
+      ]
+    : []),
   ...(ANALYTICS_ENABLED
     ? [
         {
@@ -50,10 +98,17 @@ const SECTIONS: { title: string; body: string[] }[] = [
   },
   {
     title: 'Your GDPR rights',
-    body: [
-      'The legal basis for processing your input is performing the service you ask for (Art. 6(1)(b) GDPR) and, for abuse prevention, our legitimate interest (Art. 6(1)(f)).',
-      'Because we do not keep your content, we hold no personal data about you that could be accessed, corrected, exported or erased. If you believe we hold something about you anyway, or you have any question, contact us and we will respond. You may also complain to your national data protection authority.',
-    ],
+    body: ACCOUNTS_ENABLED
+      ? [
+          'The legal basis for generating your assessment and, if you sign in, for your account and saved history is performing the service you ask for (Art. 6(1)(b) GDPR). For abuse prevention and security it is our legitimate interest (Art. 6(1)(f)).',
+          `You can ask for a copy of the data we hold about your account, ask us to correct it, or ask us to erase it, by writing to ${PRIVACY_EMAIL} from the email address of your account. We handle these requests by hand and aim to answer within 30 days. You can delete individual saved results yourself at any time. You may also complain to your national data protection authority.`,
+          'Without an account we hold no personal data about you that could be accessed, corrected or erased.',
+          `The data controller is ${CONTROLLER}.`,
+        ]
+      : [
+          'The legal basis for processing your input is performing the service you ask for (Art. 6(1)(b) GDPR) and, for abuse prevention, our legitimate interest (Art. 6(1)(f)).',
+          'Because we do not keep your content, we hold no personal data about you that could be accessed, corrected, exported or erased. If you believe we hold something about you anyway, or you have any question, contact us and we will respond. You may also complain to your national data protection authority.',
+        ],
   },
   {
     title: 'Not an HR system',
@@ -86,8 +141,12 @@ export default function Privacy() {
             <h2 className="text-base font-medium mb-1">Contact</h2>
             <p className="text-sm text-slate-700">
               Questions or requests:{' '}
-              <a className="underline" href={CONTACT} target="_blank" rel="noreferrer">open an issue on GitHub</a>.
-              The source code is public, so you can verify the claims above.
+              {ACCOUNTS_ENABLED ? (
+                <a className="underline" href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
+              ) : (
+                <a className="underline" href={CONTACT} target="_blank" rel="noreferrer">open an issue on GitHub</a>
+              )}
+              . The source code is public, so you can verify the claims above.
             </p>
           </section>
         </div>

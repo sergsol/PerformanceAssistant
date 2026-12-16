@@ -203,3 +203,7 @@ That last auth point is a real senior signal — most portfolio projects skip to
 ## License
 
 MIT
+
+## Compliance
+
+GDPR working notes and the access/erasure procedure: [docs/compliance](docs/compliance/README.md).
