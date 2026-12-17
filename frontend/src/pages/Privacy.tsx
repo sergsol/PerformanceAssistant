@@ -98,9 +98,15 @@ const SECTIONS: { title: string; body: string[] }[] = [
           ],
         },
         {
+          title: 'Payments (paid plan)',
+          body: [
+            'Paid plans are sold by our reseller Paddle.com, the Merchant of Record. Paddle collects your payment details, name, billing country and tax information directly and handles them under its own privacy policy; we never see your card or bank details. We receive your email, the plan you bought, the status and dates of the subscription, and Paddle’s customer and subscription identifiers, so we can give you access and handle refunds.',
+          ],
+        },
+        {
           title: 'Who processes data for us',
           body: [
-            'Render (hosting, EU), Neon (database, EU), Cloudflare (DNS and network), Scaleway (sign-in emails, EU), GitHub (stores weekly encrypted database backups that it cannot read), Google (sign-in, only if you choose it), and the AI provider that generates your assessment (see above; it may process data outside the EU/EEA). Each handles data under its own terms and our agreements with it.',
+            'Render (hosting, EU), Neon (database, EU), Cloudflare (DNS and network), Scaleway (sign-in emails, EU), Paddle (payments and invoicing for the paid plan, as Merchant of Record), GitHub (stores weekly encrypted database backups that it cannot read), Google (sign-in, only if you choose it), and the AI provider that generates your assessment (see above; it may process data outside the EU/EEA). Each handles data under its own terms and our agreements with it.',
           ],
         },
       ]
