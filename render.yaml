@@ -49,6 +49,24 @@ services:
       # Secret: enter it in the Render dashboard and as the GitHub Actions secret, never in git.
       - key: REMINDERS_TOKEN
         sync: false
+      # Billing via Paddle (needs ENABLE_ACCOUNTS). Keep false until the Paddle live setup is done.
+      - key: ENABLE_BILLING
+        value: "false"
+      - key: PADDLE_ENV
+        value: sandbox
+      # Secrets and ids: enter them in the Render dashboard, never in git.
+      - key: PADDLE_API_KEY
+        sync: false
+      - key: PADDLE_WEBHOOK_SECRET
+        sync: false
+      - key: PADDLE_CLIENT_TOKEN
+        sync: false
+      - key: PADDLE_PRICE_MONTHLY
+        sync: false
+      - key: PADDLE_PRICE_YEARLY
+        sync: false
+      - key: PADDLE_PRICE_PASS
+        sync: false
       - key: ASSESS_DAILY_CAP
         value: "300"
       # Observability (optional, see docs/OBSERVABILITY.md)

@@ -37,6 +37,20 @@ class Settings(BaseSettings):
     api_public_url: str = "https://api.performcompass.com"  # base of one-click unsubscribe links
     reminders_token: str = ""  # bearer token for POST /api/internal/reminders/run; empty = off
 
+    # --- Billing (Paddle, Merchant of Record; needs enable_accounts). Off by default. ---
+    # Secrets (API key, webhook secret) are set only in the Render dashboard, never in git.
+    enable_billing: bool = False
+    paddle_env: str = "sandbox"  # "sandbox" | "production"
+    paddle_api_key: str = ""  # server-side key; creates customer portal sessions
+    paddle_webhook_secret: str = ""  # notification destination secret key
+    paddle_client_token: str = ""  # public client-side token for Paddle.js
+    paddle_price_monthly: str = ""  # pri_... ids from the Paddle dashboard
+    paddle_price_yearly: str = ""
+    paddle_price_pass: str = ""  # one-time 3-month pass
+    billing_grace_days: int = 7  # access kept after a failed renewal
+    billing_pass_days: int = 92  # length of the 3-month pass
+    webhook_tolerance_seconds: int = 300  # reject signatures older than this
+
     # --- Auth lifetimes ---
     access_token_ttl_minutes: int = 15  # short-lived access token (JWT)
     refresh_token_ttl_days: int = 30  # longer-lived refresh token (server-side, revocable)
