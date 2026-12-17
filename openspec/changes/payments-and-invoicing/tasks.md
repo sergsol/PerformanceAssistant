@@ -15,7 +15,7 @@
 - [ ] 2.2 Consent options (terms link, withdrawal acknowledgement), billing address and optional tax ID collection in the session; verify a unit test on the session parameters
 - [ ] 2.3 `POST /api/billing/portal` for the user's own customer; verify 404 for a user who never paid and an IDOR test with two users
 - [ ] 2.4 Frontend `/pricing`, checkout redirect, `/billing/return` polling and account billing section; verify Playwright with `page.route` stubbing the checkout call, the return page waiting for `/api/me` to flip to paid, and an anonymous page-load test asserting no request to a Stripe domain
-- [ ] 2.5 Manual run in Stripe test mode: card, Apple/Google Pay where possible, BLIK test code, Przelewy24, failed payment, cancel via portal; record results in `docs/LAUNCH-BILLING.md`
+- [ ] 2.5 Manual run in Stripe test mode following `docs/PAYMENTS-COSTS-AND-TESTING.md` section 4 (methods per country, 3DS, declines, BLIK failures and recurring, test clocks): card, Apple/Google Pay where possible, BLIK test code, Przelewy24, failed payment, cancel via portal; record results in `docs/LAUNCH-BILLING.md`
 
 ## 3. Invoicing (PR 3)
 
