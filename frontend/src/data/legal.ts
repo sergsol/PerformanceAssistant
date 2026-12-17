@@ -23,7 +23,7 @@ export interface Plan {
 export const PLANS: Plan[] = [
   { id: 'monthly', name: 'Plus, monthly', price: '€6.99', pln: '29 zł', kind: 'Subscription, renews every month', note: 'Cancel any time; access continues to the end of the paid period.' },
   { id: 'yearly', name: 'Plus, yearly', price: '€49', pln: '199 zł', kind: 'Subscription, renews every year', note: 'Cancel any time; access continues to the end of the paid period.' },
-  { id: 'pass', name: '3-month pass', price: '€14.99', pln: '59 zł', kind: 'One-time payment, no renewal', note: 'Access for 3 months. Pay with BLIK, card or other local methods.' },
+  { id: 'pass', name: '3-month pass', price: '€14.99', pln: '59 zł', kind: 'One-time payment, no renewal', note: 'Access for 3 months.' },
 ]
 
 export const FREE_FEATURES = [
