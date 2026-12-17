@@ -74,3 +74,32 @@ An opt-in browser test SHALL complete one assessment on the public site and chec
 #### Scenario: Cold start
 - **WHEN** the backend is asleep
 - **THEN** the test waits for the wake banner to clear within a bounded time before failing
+
+### Requirement: Cost and latency tracking
+Every eval run SHALL record, per call and in aggregate, input and output tokens, estimated USD cost, latency (p50, p95) and failure/retry counts, and SHALL report cost per 1,000 assessments for the model used.
+
+#### Scenario: Run summary
+- **WHEN** a run finishes
+- **THEN** the report shows total and per-assessment cost, token counts and latency percentiles for that provider and model
+
+#### Scenario: Unknown pricing
+- **WHEN** a model has no entry in the price table
+- **THEN** the report shows tokens and latency and marks cost as unknown rather than guessing
+
+### Requirement: Model comparison
+The evals SHALL be runnable for several provider/model pairs on the same cases, and SHALL produce one comparison report that lists, per model, accuracy, within-one-band accuracy, consistency, robustness pass rate, cost per 1,000 assessments and latency, plus the difference from a chosen baseline.
+
+#### Scenario: Compare two models
+- **WHEN** the suite is run for two models and their results are compared
+- **THEN** the report shows each metric side by side with the delta against the baseline model
+
+#### Scenario: Quality regression on a cheaper model
+- **WHEN** a candidate model's within-one-band accuracy or robustness pass rate is lower than the baseline by more than the configured margin
+- **THEN** the comparison is flagged as a quality regression even if the candidate is cheaper
+
+### Requirement: Judge-scored feedback quality
+The evals MAY score the usefulness of recommendations and gaps with a rubric-based judge model on a small sample. Judge scores SHALL be reported separately from deterministic checks and SHALL NOT alone fail a run.
+
+#### Scenario: Judge sample
+- **WHEN** judge scoring is enabled
+- **THEN** the sample size, the judge model and its cost are shown in the estimate before the run and in the report after it

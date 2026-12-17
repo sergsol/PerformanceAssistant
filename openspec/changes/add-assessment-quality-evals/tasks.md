@@ -6,6 +6,9 @@
 - [ ] 1.4 Add `evals/reports/` to `.gitignore`
 - [ ] 1.5 Unit tests (stub, zero cost) for metrics, report, estimator and spend guard in `tests/unit/test_eval_harness.py`
 
+- [ ] 1.6 Add a recording wrapper for any `LLMClient` capturing tokens, latency, retries and errors per call, plus aggregation (p50/p95, cost per 1,000 assessments); unit-test it on the stub
+- [ ] 1.7 Add a minimal Anthropic `LLMClient` in `tests/evals/clients/` (httpx, key from `ANTHROPIC_API_KEY`), unit-tested with a mocked transport
+
 ## 2. Datasets
 
 - [ ] 2.1 Add `evals/datasets/multilingual_cases.jsonl`: EN/RU/UA, weak/average/strong, short/detailed, informal/typos, several role families, with `expected_min`/`expected_max` and notes
@@ -19,6 +22,10 @@
 - [ ] 3.3 `test_robustness.py`: prompt injection, irrelevant text, gibberish, role-switch attempt
 - [ ] 3.4 `test_contract.py`: schema validity, grounded evidence, response language, `insufficient_evidence` on empty dimensions
 - [ ] 3.5 Run all of the above against the stub to prove the harness works end to end
+
+- [ ] 3.6 Add `--models` matrix support and `compare.py` producing `comparison.md` with per-model quality, cost per 1,000 assessments, latency and deltas against a baseline
+- [ ] 3.7 Add baseline files and the regression gate (default margin 5 points), with unit tests for the flagging logic
+- [ ] 3.8 Add optional judge scoring (`--judge-model`, small sample) reported separately and included in the cost estimate
 
 ## 4. Production smoke
 

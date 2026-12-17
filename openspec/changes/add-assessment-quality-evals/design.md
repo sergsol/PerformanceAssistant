@@ -24,9 +24,17 @@
 - **Prod smoke** uses `pytest-playwright`, marker `prod_smoke`, skipped unless `PROD_BASE_URL` is set; one assessment per run.
 - **CI**: the `evals` job becomes manual (`workflow_dispatch`) plus the weekly schedule with a small sample, using repository secrets; no keys in the repo.
 
+- **Cost and latency capture** via a thin recording wrapper around any `LLMClient` in the eval harness, reading token usage from the same fields the app clients already report to `app/observability.py` (`Metrics.record_llm`, `estimate_cost_usd`); the harness does not change `app/`. Alternative considered: parsing provider dashboards, rejected as not per-run.
+- **Model matrix**: `--models openai:gpt-4o-mini,gemini:gemini-2.5-flash[,anthropic:<model>]` runs the same cases per model; results are stored as `evals/reports/<run>/<provider>-<model>.json` and merged by `compare.py` into `comparison.md`. A committed `evals/baselines/<model>.json` (metrics only, no report text) is the regression reference.
+- **Claude as a provider** is a small `httpx` client in `tests/evals/clients/` implementing `LLMClient`, so it adds no dependency and no change to production code; promoting it to `app/services/llm/` is a separate decision.
+- **LLM-as-judge** (optional, `--judge-model`, small sample, rubric: specificity, groundedness, actionability, 1-5) is advisory only: reported, never the sole failure reason, and always a different model than the one under test where possible to limit self-preference bias.
+- **Regression margin** defaults to 5 percentage points on within-one-band accuracy and robustness pass rate; configurable.
+
 ## Risks / Trade-offs
 
 - Labels are subjective and written by one person → ranges instead of points, and notes explaining each label; expect disagreement to surface as "dataset issue" rather than "model bug".
+- Judge models are biased and cost tokens → advisory only, small sample, explicit in the estimate.
+- Price tables go stale → each report prints the price table date; unknown models report cost as unknown.
 - Non-determinism makes small deltas noise → repeat runs and thresholds with margin.
 - Cost drift if models change → price table is explicit and the guard shows the estimate each time.
 - Prod smoke consumes public quota → one call per run, opt-in only.
