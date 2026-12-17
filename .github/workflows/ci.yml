@@ -118,7 +118,7 @@ jobs:
         run: |
           cd frontend
           npm ci
-          VITE_ACCOUNTS=true VITE_GOOGLE_CLIENT_ID=test-client-id.apps.googleusercontent.com npm run build
+          VITE_ACCOUNTS=true VITE_BILLING=true VITE_GOOGLE_CLIENT_ID=test-client-id.apps.googleusercontent.com npm run build
 
       - name: Start the app (stubbed LLM)
         env:
@@ -130,6 +130,14 @@ jobs:
           ENABLE_ACCOUNTS: "true"
           ENABLE_REMINDERS: "true"
           REMINDERS_TOKEN: test-reminders-token
+          # Billing with fake Paddle values; the UI tests stub the Paddle script.
+          ENABLE_BILLING: "true"
+          PADDLE_API_KEY: ci-fake
+          PADDLE_WEBHOOK_SECRET: ci-fake
+          PADDLE_CLIENT_TOKEN: test_ci_fake
+          PADDLE_PRICE_MONTHLY: pri_month
+          PADDLE_PRICE_YEARLY: pri_year
+          PADDLE_PRICE_PASS: pri_pass
           APP_ENV: test
           CORS_ORIGINS: http://localhost:8000
           FRONTEND_URL: http://localhost:8000

@@ -42,6 +42,16 @@ def test_csp_allows_what_sign_in_and_the_api_need():
     assert "https://api.performcompass.com" in csp["connect-src"]
 
 
+def test_csp_allows_the_paddle_checkout_overlay():
+    csp = _csp()
+    for host in ("https://cdn.paddle.com", "https://sandbox-cdn.paddle.com"):
+        assert host in csp["script-src"] and host in csp["style-src"]
+    assert "https://buy.paddle.com" in csp["frame-src"]
+    assert "https://sandbox-buy.paddle.com" in csp["frame-src"]
+    assert "https://checkout-service.paddle.com" in csp["connect-src"]
+    assert "https://sandbox-checkout-service.paddle.com" in csp["connect-src"]
+
+
 def test_connect_src_has_no_wildcards():
     assert not any("*" in src for src in _csp()["connect-src"])
 

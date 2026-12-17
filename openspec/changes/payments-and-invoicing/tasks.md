@@ -12,9 +12,9 @@
 - [x] 0.6 `PaddleProvider` behind the `BillingProvider` interface with an in-memory fake; verify tests with no network
 - [x] 0.7 `POST /api/billing/webhook` verifying `Paddle-Signature`, idempotent by event id, handling transaction, subscription and refund events; verify Pytest with signed payloads: valid, forged, tampered, stale timestamp, duplicate, out-of-order, unknown user
 - [x] 0.8 Paid status derived from webhook data with the 7-day grace and the manual override kept; verify Pytest for active, past_due, canceled, expired, grace, override and the one-time 3-month pass
-- [ ] 0.9 Paddle.js overlay checkout on `/pricing` with `customData.user_id`, price ids from config, anonymous users sent to sign in; verify Playwright with the Paddle script stubbed and a test that anonymous pages make no Paddle request
+- [x] 0.9 Paddle.js overlay checkout on `/pricing` with `customData.user_id`, price ids from config, anonymous users sent to sign in; verify Playwright with the Paddle script stubbed and a test that anonymous pages make no Paddle request
 - [x] 0.10 `POST /api/billing/portal` using the portal-sessions API; verify 404 for a never-paid user and an IDOR test with two users
-- [ ] 0.11 `/billing/return` polling `/api/me`; verify Playwright
+- [x] 0.11 `/billing/return` polling `/api/me`; verify Playwright
 - [x] 0.12 `docs/LAUNCH-BILLING.md`: owner steps (live account, domain review, identity, payout details, products, notification destination, Render variables) and the sandbox run (cards, BLIK, countries, renewal, cancel, refund); record results after the run
 - [x] 0.13 Regression: anonymous `/api/assess` leaves every table unchanged and makes no outbound payment request with billing enabled
 

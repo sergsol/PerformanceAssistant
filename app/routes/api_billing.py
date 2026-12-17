@@ -56,6 +56,7 @@ def status(user: User = Depends(get_current_user), session: Session = Depends(ge
     account = session.get(BillingAccount, user.id)
     paid_until = aware(account.paid_until) if account else None
     return {
+        "user_id": str(user.id),  # goes into Paddle checkout custom data so the webhook finds us
         "plan": user.plan,
         "kind": account.kind if account else None,
         "status": account.status if account else None,
