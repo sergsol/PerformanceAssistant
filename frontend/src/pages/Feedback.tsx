@@ -29,7 +29,7 @@ export default function Feedback() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <Nav />
       <main className="max-w-3xl mx-auto px-4 py-6" data-testid="feedback-page">
         <h1 className="text-2xl font-medium mb-1">Send feedback</h1>

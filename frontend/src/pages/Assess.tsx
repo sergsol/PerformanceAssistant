@@ -74,7 +74,7 @@ export default function Assess() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <div className="print:hidden"><Nav /></div>
       <main className="max-w-3xl mx-auto px-4 py-6">
         <h1 className="text-xl font-medium mb-1">Your self-assessment</h1>

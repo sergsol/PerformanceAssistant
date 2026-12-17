@@ -203,9 +203,10 @@ def test_privacy_deep_link_not_redirected(page: Page) -> None:
     expect(page).to_have_url(re.compile(r"/privacy$"))
 
 
-def test_feedback_link_in_nav_opens_feedback_page(page: Page):
+def test_feedback_link_in_footer_opens_feedback_page(page: Page):
     page.goto(BASE)
-    page.get_by_test_id("nav-feedback").click()
+    expect(page.get_by_test_id("nav-feedback")).to_have_count(0)
+    page.get_by_test_id("footer-feedback").click()
     expect(page.get_by_test_id("feedback-page")).to_be_visible()
 
 

@@ -45,7 +45,7 @@ export default function SignIn() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <Nav />
       <main className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-14">
         <div className="grid grid-cols-1 lg:grid-cols-5 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
