@@ -181,3 +181,30 @@ class ReminderLog(SQLModel, table=True):
     kind: str = Field(max_length=16)  # 'plan' | 'checkin' | 'nudge'
     period_key: str = Field(max_length=16)  # e.g. 2026-12, 2026-Q4, or the nudge date
     sent_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
+
+
+class BillingAccount(SQLModel, table=True):
+    """What the payment provider told us about one user's purchase. No card or address data."""
+
+    __tablename__ = "billing_accounts"
+
+    user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+    paddle_customer_id: str | None = Field(default=None, index=True, max_length=64)
+    paddle_subscription_id: str | None = Field(default=None, index=True, max_length=64)
+    kind: str = Field(default="subscription", max_length=16)  # 'subscription' | 'pass'
+    status: str = Field(default="none", max_length=24)
+    paid_until: datetime | None = Field(default=None, sa_column=_ts())
+    grace_until: datetime | None = Field(default=None, sa_column=_ts())
+    last_event_at: datetime | None = Field(default=None, sa_column=_ts())
+    updated_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))
+
+
+class BillingEvent(SQLModel, table=True):
+    """Provider events already processed (idempotency). The payload is deliberately not kept."""
+
+    __tablename__ = "billing_events"
+
+    event_id: str = Field(primary_key=True, max_length=64)
+    event_type: str = Field(max_length=64)
+    occurred_at: datetime = Field(sa_column=_ts(nullable=False))
+    received_at: datetime = Field(default_factory=_utcnow, sa_column=_ts(nullable=False))

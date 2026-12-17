@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.auth.mail import build_mailer
+from app.billing.provider import build_provider
 from app.observability import (
     PROCESS_STARTED,
     init_sentry,
@@ -22,6 +23,7 @@ from app.routes import (
     api,
     api_achievements,
     api_auth,
+    api_billing,
     api_company,
     api_growth,
     api_history,
@@ -67,6 +69,7 @@ def create_app() -> FastAPI:
     app.state.assess_limiter = RateLimiter(settings.assess_rate_limit_per_hour)
     app.state.daily_cap = DailyCap(settings.assess_daily_cap)
     app.state.mailer = build_mailer(settings)
+    app.state.billing = build_provider(settings)
     app.state.magic_limiter = RateLimiter(settings.magic_link_limit_per_hour)
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()] or ["*"]
     if settings.enable_accounts and "*" in origins:
@@ -86,6 +89,19 @@ def create_app() -> FastAPI:
         and not settings.reminders_token
     ):
         raise RuntimeError("Set REMINDERS_TOKEN when ENABLE_REMINDERS is true")
+    # Billing only exists on top of accounts; with accounts off its routes are never mounted.
+    if settings.enable_billing and settings.enable_accounts and settings.app_env != "test":
+        missing = [
+            name
+            for name, value in (
+                ("PADDLE_API_KEY", settings.paddle_api_key),
+                ("PADDLE_WEBHOOK_SECRET", settings.paddle_webhook_secret),
+                ("PADDLE_CLIENT_TOKEN", settings.paddle_client_token),
+            )
+            if not value
+        ]
+        if missing:
+            raise RuntimeError("Set " + ", ".join(missing) + " when ENABLE_BILLING is true")
     # Cookies (the refresh token) are used only when accounts are enabled.
     app.add_middleware(
         CORSMiddleware,
@@ -120,6 +136,8 @@ def create_app() -> FastAPI:
             app.include_router(api_reminders.router)
             if settings.app_env == "test":
                 app.include_router(api_reminders.test_router)
+        if settings.enable_billing:
+            app.include_router(api_billing.router)
         if settings.app_env == "test":
             app.include_router(api_auth.test_router)
     app.include_router(api.router)

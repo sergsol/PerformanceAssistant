@@ -8,15 +8,15 @@
 - [x] 0.2 Pages `/pricing`, `/terms`, `/refund`, footer links and support email, with the Paddle merchant-of-record sentence and the seller's legal name; verify a Playwright test that each page opens from the footer and shows the required text
 - [x] 0.3 Consent text with Terms and Refund links beside the buy button; verify a Playwright test
 - [x] 0.4 Update Privacy page and `docs/compliance/*` for Paddle as processor and merchant of record; verify the key-phrase test
-- [ ] 0.5 Settings (`ENABLE_BILLING`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENV`, price id variables, names only) and `billing_accounts`/`billing_events` migration; verify unit tests and model drift test
-- [ ] 0.6 `PaddleProvider` behind the `BillingProvider` interface with an in-memory fake; verify tests with no network
-- [ ] 0.7 `POST /api/billing/webhook` verifying `Paddle-Signature`, idempotent by event id, handling transaction, subscription and refund events; verify Pytest with signed payloads: valid, forged, tampered, stale timestamp, duplicate, out-of-order, unknown user
-- [ ] 0.8 Paid status derived from webhook data with the 7-day grace and the manual override kept; verify Pytest for active, past_due, canceled, expired, grace, override and the one-time 3-month pass
+- [x] 0.5 Settings (`ENABLE_BILLING`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENV`, price id variables, names only) and `billing_accounts`/`billing_events` migration; verify unit tests and model drift test
+- [x] 0.6 `PaddleProvider` behind the `BillingProvider` interface with an in-memory fake; verify tests with no network
+- [x] 0.7 `POST /api/billing/webhook` verifying `Paddle-Signature`, idempotent by event id, handling transaction, subscription and refund events; verify Pytest with signed payloads: valid, forged, tampered, stale timestamp, duplicate, out-of-order, unknown user
+- [x] 0.8 Paid status derived from webhook data with the 7-day grace and the manual override kept; verify Pytest for active, past_due, canceled, expired, grace, override and the one-time 3-month pass
 - [ ] 0.9 Paddle.js overlay checkout on `/pricing` with `customData.user_id`, price ids from config, anonymous users sent to sign in; verify Playwright with the Paddle script stubbed and a test that anonymous pages make no Paddle request
-- [ ] 0.10 `POST /api/billing/portal` using the portal-sessions API; verify 404 for a never-paid user and an IDOR test with two users
+- [x] 0.10 `POST /api/billing/portal` using the portal-sessions API; verify 404 for a never-paid user and an IDOR test with two users
 - [ ] 0.11 `/billing/return` polling `/api/me`; verify Playwright
-- [ ] 0.12 `docs/LAUNCH-BILLING.md`: owner steps (live account, domain review, identity, payout details, products, notification destination, Render variables) and the sandbox run (cards, BLIK, countries, renewal, cancel, refund); record results after the run
-- [ ] 0.13 Regression: anonymous `/api/assess` leaves every table unchanged and makes no outbound payment request with billing enabled
+- [x] 0.12 `docs/LAUNCH-BILLING.md`: owner steps (live account, domain review, identity, payout details, products, notification destination, Render variables) and the sandbox run (cards, BLIK, countries, renewal, cancel, refund); record results after the run
+- [x] 0.13 Regression: anonymous `/api/assess` leaves every table unchanged and makes no outbound payment request with billing enabled
 
 ## 1. Billing foundation (PR 1)
 
