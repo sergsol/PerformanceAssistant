@@ -51,7 +51,9 @@ def test_terms_name_seller_and_paddle(page: Page):
     expect(body).to_contain_text("Testing Serhii Soloshchenko")
     expect(body).to_contain_text("NIP 5223234453")
     expect(body).to_contain_text(MOR_SENTENCE)
-    expect(body).to_contain_text("Paddle provides all customer service inquiries and handles returns")
+    expect(body).to_contain_text(
+        "Paddle provides all customer service inquiries and handles returns"
+    )
 
 
 def test_refund_policy_states_guarantee(page: Page):
