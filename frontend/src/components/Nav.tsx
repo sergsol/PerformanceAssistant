@@ -20,8 +20,7 @@ export default function Nav() {
             <Link to="/" className="ml-auto text-slate-500 hover:text-slate-900">Change role</Link>
           </>
         )}
-        <Link to="/feedback" data-testid="nav-feedback"
-          className={`${role && pathname !== '/' ? '' : 'ml-auto '}text-slate-500 hover:text-slate-900`}>Feedback</Link>
+        {!(role && pathname !== '/') && <span className="ml-auto" />}
         {ACCOUNTS_ENABLED && user && (
           <>
             <Link to="/history" data-testid="nav-history" className="text-slate-500 hover:text-slate-900">History</Link>

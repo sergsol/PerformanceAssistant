@@ -11,6 +11,7 @@ import Achievements from './pages/Achievements'
 import Growth from './pages/Growth'
 import ReminderUnsubscribe from './pages/ReminderUnsubscribe'
 import AchievementsPrompt from './components/AchievementsPrompt'
+import Footer from './components/Footer'
 import WakeBanner from './components/WakeBanner'
 import { SelectionProvider } from './context/SelectionContext'
 import { AuthProvider } from './context/AuthContext'
@@ -37,6 +38,7 @@ export default function App() {
           {/* Unknown paths (including old /login, /register, /profile, /history) go to the start. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <Footer />
       </BrowserRouter>
     </SelectionProvider>
     </AuthProvider>
