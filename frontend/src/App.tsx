@@ -2,6 +2,10 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Home from './pages/Home'
 import Assess from './pages/Assess'
 import Privacy from './pages/Privacy'
+import Pricing from './pages/Pricing'
+import Terms from './pages/Terms'
+import Refund from './pages/Refund'
+import Footer from './components/Footer'
 import Feedback from './pages/Feedback'
 import SignIn from './pages/SignIn'
 import AuthConfirm from './pages/AuthConfirm'
@@ -25,6 +29,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/assess" element={<Assess />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/refund" element={<Refund />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/history" element={<History />} />
           <Route path="/growth" element={<Growth />} />
@@ -35,6 +42,7 @@ export default function App() {
           {/* Unknown paths (including old /login, /register, /profile, /history) go to the start. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <Footer />
       </BrowserRouter>
     </SelectionProvider>
     </AuthProvider>

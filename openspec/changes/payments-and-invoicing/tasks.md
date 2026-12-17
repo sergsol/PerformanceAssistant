@@ -5,9 +5,9 @@
 ## 0. Paddle-first path
 
 - [ ] 0.1 Ask Paddle (pre-sales, no sign-up) whether a 6.99 EUR monthly plan fits pay-as-you-go pricing; owner records the answer and the final price list in this change
-- [ ] 0.2 Pages `/pricing`, `/terms`, `/refund`, footer links and support email, with the Paddle merchant-of-record sentence and the seller's legal name; verify a Playwright test that each page opens from the footer and shows the required text
-- [ ] 0.3 Consent text with Terms and Refund links beside the buy button; verify a Playwright test
-- [ ] 0.4 Update Privacy page and `docs/compliance/*` for Paddle as processor and merchant of record; verify the key-phrase test
+- [x] 0.2 Pages `/pricing`, `/terms`, `/refund`, footer links and support email, with the Paddle merchant-of-record sentence and the seller's legal name; verify a Playwright test that each page opens from the footer and shows the required text
+- [x] 0.3 Consent text with Terms and Refund links beside the buy button; verify a Playwright test
+- [x] 0.4 Update Privacy page and `docs/compliance/*` for Paddle as processor and merchant of record; verify the key-phrase test
 - [ ] 0.5 Settings (`ENABLE_BILLING`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENV`, price id variables, names only) and `billing_accounts`/`billing_events` migration; verify unit tests and model drift test
 - [ ] 0.6 `PaddleProvider` behind the `BillingProvider` interface with an in-memory fake; verify tests with no network
 - [ ] 0.7 `POST /api/billing/webhook` verifying `Paddle-Signature`, idempotent by event id, handling transaction, subscription and refund events; verify Pytest with signed payloads: valid, forged, tampered, stale timestamp, duplicate, out-of-order, unknown user
