@@ -37,7 +37,7 @@ The invoice SHALL carry the buyer data given at Checkout. A buyer without a busi
 - **THEN** the invoice shows reverse charge and zero VAT
 
 ### Requirement: VAT mode follows the seller's status
-The system SHALL run in one of two modes set by `VAT_MODE`: `exempt` (seller uses the art. 113 exemption; no VAT is added to any price and invoices carry the exempt marking) or `payer` (VAT is calculated by Stripe Tax from the buyer's country and status). The mode SHALL be changed only by the owner after the accountant confirms the status. The billing document SHALL store country, currency, net, VAT rate, VAT amount and gross so the owner can produce VAT, OSS and JPK data from it. Filing returns is the owner's task and is outside the app.
+The system SHALL run in `exempt` mode (art. 113 exemption: no VAT added, invoices marked exempt) or `payer` mode (VAT calculated by Stripe Tax), set by `VAT_MODE` and changed only by the owner after accountant confirmation.
 
 #### Scenario: Exempt mode, Polish consumer
 - **WHEN** a Polish consumer pays in `exempt` mode
@@ -47,8 +47,15 @@ The system SHALL run in one of two modes set by `VAT_MODE`: `exempt` (seller use
 - **WHEN** a consumer in Germany pays in `payer` mode with OSS registration
 - **THEN** the document records country DE, the German rate and the VAT amount
 
+### Requirement: Sales records support the returns
+Each billing document SHALL store country, currency, net, VAT rate, VAT amount and gross so the owner can prepare VAT, OSS and JPK data; filing is outside the app.
+
+#### Scenario: Quarter report
+- **WHEN** the owner runs `python -m app.admin billing report --quarter 2027Q1`
+- **THEN** documents for that quarter are listed with country, rate and amounts
+
 ### Requirement: Exemption limit and EU threshold are tracked
-The system SHALL keep a running total, per calendar year, of net sales recorded in billing documents, and the owner SHALL be able to add other sales (for example IT services) as a manual figure. When the total reaches 80% of the 240,000 zł exemption limit, or EU consumer sales reach 80% of the 10,000 EUR threshold, the owner SHALL be notified. Reaching 100% SHALL block switching billing on for new purchases until the owner confirms the mode, because the exemption is lost from the transaction that exceeds the limit.
+The system SHALL total net sales per calendar year, accept a manual figure for other income, and notify the owner at 80% of the 240,000 zł limit and of the 10,000 EUR EU-consumer threshold. At 100% it SHALL block new purchases until the owner confirms the mode.
 
 #### Scenario: Approaching the limit
 - **WHEN** the yearly total including the manual figure passes 80% of 240,000 zł
@@ -61,10 +68,6 @@ The system SHALL keep a running total, per calendar year, of net sales recorded 
 #### Scenario: Report
 - **WHEN** the owner runs `python -m app.admin billing limits`
 - **THEN** the yearly totals, the manual figure and the percentages of both limits are printed
-
-#### Scenario: Export report
-- **WHEN** the owner runs `python -m app.admin billing report --quarter 2027Q1`
-- **THEN** a table of documents with country, rate and amounts for that quarter is printed
 
 ### Requirement: KSeF status is tracked
 After submission the system SHALL read the KSeF status from inFakt until it is `success` or `error`. An error SHALL leave the document flagged and notify the owner; nothing is submitted twice.
