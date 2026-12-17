@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import Nav from '../components/Nav'
+import BuyPlus from '../components/BuyPlus'
+import { BILLING_ENABLED } from '../api/billing'
 import { PLANS, FREE_FEATURES, PLUS_FEATURES, SELLER } from '../data/legal'
 
 export default function Pricing() {
@@ -45,8 +47,9 @@ export default function Pricing() {
           </tbody>
         </table>
         <p className="text-sm text-slate-700 mb-2">
-          Prices include VAT where it applies. Checkout for Plus is not open yet.
+          Prices include VAT where it applies.{BILLING_ENABLED ? '' : ' Checkout for Plus is not open yet.'}
         </p>
+        {BILLING_ENABLED && <BuyPlus />}
         <p className="text-sm text-slate-700" data-testid="pricing-consent">
           By buying Plus you accept the <Link className="underline" to="/terms">Terms</Link> and the{' '}
           <Link className="underline" to="/refund">Refund policy</Link>. Our order process is conducted by our online

@@ -14,6 +14,7 @@ import Achievements from './pages/Achievements'
 import Growth from './pages/Growth'
 import ReminderUnsubscribe from './pages/ReminderUnsubscribe'
 import AchievementsPrompt from './components/AchievementsPrompt'
+import BillingReturn from './pages/BillingReturn'
 import Footer from './components/Footer'
 import WakeBanner from './components/WakeBanner'
 import { SelectionProvider } from './context/SelectionContext'
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/refund" element={<Refund />} />
+          <Route path="/billing/return" element={<BillingReturn />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/history" element={<History />} />
           <Route path="/growth" element={<Growth />} />
