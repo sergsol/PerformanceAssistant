@@ -19,7 +19,7 @@ the anonymous flow, sign-in, history, growth, achievements and company.
 5. **Responsive and accessibility checks (added: `tests/ui/test_accessibility.py`).** No mobile viewport run and no axe scan. Add a mobile
    project for the key flows and an axe check on home, assess, sign-in, privacy.
 6. **Coverage gate (added, floor 94%).** Report coverage in CI and fail under a floor (currently 96%) so it cannot rot.
-7. **Remaining uncovered lines** (`app/admin.py` CLI paths, `app/main.py` 38-45 and 105-115,
+7. **Remaining uncovered lines (admin CLI, Gemini client, growth step parsing, LLM factory: covered)** (`app/admin.py` CLI paths, `app/main.py` 38-45 and 105-115,
    `services/growth.py`, Gemini client error path): cheap unit tests.
 
 ## Out of scope here
