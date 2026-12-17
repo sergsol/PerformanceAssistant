@@ -24,6 +24,7 @@
 - [ ] 3.3 Buyer rules: consumer (PDF only), Polish NIP (KSeF), EU VAT ID (reverse charge, KSeF per accountant answer); verify a table-driven test per case
 - [ ] 3.4 Refund handler flagging `needs_correction` and owner notification; verify Pytest
 - [ ] 3.5 Admin commands `billing retry`, `billing show <email>` and `billing report --quarter`; verify Pytest on output and that logs contain no names, emails or tax IDs (`caplog`)
+- [ ] 3.5a `VAT_MODE` setting (`exempt` default, `payer`), yearly totals with a manual extra figure, 80% and 100% alerts for the 240,000 zł limit and the 10,000 EUR EU-consumer threshold, and `billing limits` command; verify Pytest for thresholds, notification once, refusal at 100% and that `exempt` invoices carry no VAT
 - [ ] 3.6 Sandbox run against the inFakt sandbox with a test key set by the owner; verify one consumer and one NIP invoice reach the expected statuses and record the result in `docs/LAUNCH-BILLING.md`
 
 ## 4. Legal, privacy and docs (PR 4)
@@ -34,6 +35,7 @@
 
 ## 5. Launch (owner steps, PR 5 for flags only)
 
+- [ ] 5.0 Owner records the year-to-date sales figure (IT B2B plus anything else) and the OSS decision for EU consumers
 - [ ] 5.1 Owner answers the accountant questions in Open Questions and records the answers in this change
 - [ ] 5.2 Test-mode rehearsal end to end (payment, webhook, inFakt sandbox invoice, KSeF test, refund flag)
 - [ ] 5.3 Switch to live keys, set `ENABLE_BILLING=true`, make one real small payment and refund it; verify access unlock, invoice and KSeF status

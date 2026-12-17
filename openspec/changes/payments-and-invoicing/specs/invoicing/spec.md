@@ -22,11 +22,11 @@ For every paid Stripe invoice or one-time payment the system SHALL record a bill
 - **THEN** the document stays `pending` with the error kept, the webhook still answers 200, and `python -m app.admin billing retry` processes it later
 
 ### Requirement: Buyer type decides the route
-The invoice SHALL carry the buyer data given at Checkout. A buyer without a business tax ID is a consumer: the invoice is created and emailed as PDF and is not sent to KSeF. A buyer with a Polish NIP or an EU VAT ID is a business: the invoice SHALL be sent to KSeF, and for a valid EU VAT ID outside Poland the sale SHALL be treated as reverse charge with no VAT.
+The invoice SHALL carry the buyer data given at Checkout. A buyer without a business tax ID is a consumer: the invoice is created and emailed as PDF and is not sent to KSeF. A buyer with a Polish NIP or an EU VAT ID is a business: the invoice SHALL be sent to KSeF, and for a valid EU VAT ID outside Poland the invoice SHALL carry the reverse-charge or not-subject-to-Polish-VAT marking the accountant confirms, with no VAT.
 
 #### Scenario: Consumer
 - **WHEN** a payment has no tax ID
-- **THEN** the invoice is created with the destination VAT rate and no KSeF submission is made
+- **THEN** the invoice is created with the VAT treatment of the current `VAT_MODE` and no KSeF submission is made
 
 #### Scenario: Polish business
 - **WHEN** a payment includes a Polish NIP
@@ -36,12 +36,31 @@ The invoice SHALL carry the buyer data given at Checkout. A buyer without a busi
 - **WHEN** a payment includes a valid VAT ID from another EU state
 - **THEN** the invoice shows reverse charge and zero VAT
 
-### Requirement: VAT and OSS record
-VAT SHALL be calculated by Stripe Tax from the buyer's country and status and carried onto the invoice. The billing document SHALL store country, currency, net, VAT rate, VAT amount and gross so the owner can produce the OSS return and JPK data from it. Filing returns is the owner's task and is outside the app.
+### Requirement: VAT mode follows the seller's status
+The system SHALL run in one of two modes set by `VAT_MODE`: `exempt` (seller uses the art. 113 exemption; no VAT is added to any price and invoices carry the exempt marking) or `payer` (VAT is calculated by Stripe Tax from the buyer's country and status). The mode SHALL be changed only by the owner after the accountant confirms the status. The billing document SHALL store country, currency, net, VAT rate, VAT amount and gross so the owner can produce VAT, OSS and JPK data from it. Filing returns is the owner's task and is outside the app.
 
-#### Scenario: Consumer in another EU country
-- **WHEN** a consumer in Germany pays
+#### Scenario: Exempt mode, Polish consumer
+- **WHEN** a Polish consumer pays in `exempt` mode
+- **THEN** the invoice shows no VAT, is marked as exempt, and the gross price equals the displayed price
+
+#### Scenario: Payer mode, consumer in another EU country
+- **WHEN** a consumer in Germany pays in `payer` mode with OSS registration
 - **THEN** the document records country DE, the German rate and the VAT amount
+
+### Requirement: Exemption limit and EU threshold are tracked
+The system SHALL keep a running total, per calendar year, of net sales recorded in billing documents, and the owner SHALL be able to add other sales (for example IT services) as a manual figure. When the total reaches 80% of the 240,000 zł exemption limit, or EU consumer sales reach 80% of the 10,000 EUR threshold, the owner SHALL be notified. Reaching 100% SHALL block switching billing on for new purchases until the owner confirms the mode, because the exemption is lost from the transaction that exceeds the limit.
+
+#### Scenario: Approaching the limit
+- **WHEN** the yearly total including the manual figure passes 80% of 240,000 zł
+- **THEN** the owner is notified once with the current totals
+
+#### Scenario: Limit reached
+- **WHEN** a payment would take the total above the limit
+- **THEN** the owner is alerted immediately and the document is flagged for accountant review
+
+#### Scenario: Report
+- **WHEN** the owner runs `python -m app.admin billing limits`
+- **THEN** the yearly totals, the manual figure and the percentages of both limits are printed
 
 #### Scenario: Export report
 - **WHEN** the owner runs `python -m app.admin billing report --quarter 2027Q1`

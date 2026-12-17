@@ -11,7 +11,7 @@ The paid tier (history, company profile, growth area) is built, but the plan is 
 - Add an upgrade page, a post-payment confirmation that waits for the webhook, and a link to the Stripe customer portal for changing the card and cancelling.
 - Collect the legally required consent before payment: terms, refund policy and, for consumers, the acknowledgement that starting digital content immediately ends the 14-day withdrawal right.
 - Add invoicing automation: every paid payment creates a record and an invoice in inFakt through its API, emailed to the buyer; buyers who give a business tax ID get a structured invoice sent to KSeF; refunds are flagged for a corrective invoice.
-- Use Stripe Tax for rate calculation and collect VAT ID/NIP as an optional field; the owner registers for OSS and files the quarterly return outside the app.
+- The seller is currently exempt from VAT (art. 113, limit 240,000 zł net per year from 2026). Launch in "exempt" mode: no VAT is charged and invoices say so. Add tracking of the limit and of the 10,000 EUR EU-consumer threshold, with alerts, because crossing either one changes prices and obligations from that very transaction. Stripe Tax is switched on only once the owner registers for VAT or OSS. NIP / VAT ID stays an optional checkout field.
 - Update the Privacy page, sub-processor register and compliance docs (Stripe, inFakt, KSeF). Card data never touches our servers.
 - The anonymous app and the free account are unchanged: no payment cookies, no new writes on `/api/assess`.
 
