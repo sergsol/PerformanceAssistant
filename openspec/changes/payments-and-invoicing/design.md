@@ -46,6 +46,10 @@ Current state (observed): accounts, history, company profile and growth area exi
 
 Phased PRs, all under `ENABLE_BILLING=false`: (1) billing state, entitlement derivation, webhook with fakes; (2) Checkout, portal, pricing UI, consent; (3) inFakt pipeline, KSeF, report and retry commands; (4) Terms, refund policy, Privacy and sub-processor docs, launch runbook; (5) owner launch steps in test mode, then live mode with one real small payment refunded. Rollback: set `ENABLE_BILLING=false`; paid users keep access until `paid_until`; data remains. The Alembic migration adds tables only and has a tested downgrade.
 
+## Owner decision (2026-12-17)
+
+Launch with Paddle as merchant of record until the app shows profit; revisit Stripe + inFakt with the accountant after a few months. Nothing is registered or paid before the owner says so. The provider sits behind the billing layer, so Stripe stays a later swap. Accountant to confirm: one monthly invoice to Paddle, ryczalt on payouts, VAT effect for an art. 113 seller. Comparison: shared doc "Perform Compass: porownanie sposobow oplaty".
+
 ## Open Questions
 
 For the accountant (blocking live mode):
