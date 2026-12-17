@@ -48,7 +48,7 @@ Phased PRs, all under `ENABLE_BILLING=false`: (1) billing state, entitlement der
 
 ## Owner decision (2026-12-17)
 
-Launch with Paddle as merchant of record until the app shows profit; revisit Stripe + inFakt with the accountant after a few months. Nothing is registered or paid before the owner says so. The provider sits behind the billing layer, so Stripe stays a later swap. Accountant to confirm: one monthly invoice to Paddle, ryczalt on payouts, VAT effect for an art. 113 seller. Comparison: shared doc "Perform Compass: porownanie sposobow oplaty".
+Launch with Paddle as merchant of record until the app shows profit; revisit Stripe + inFakt with the accountant after a few months. Nothing is registered or paid before the owner says so. Provider choice is Paddle first; decisions below that name Stripe or inFakt apply to the later phase. The provider sits behind the billing layer, so Stripe stays a later swap. Accountant to confirm: one monthly invoice to Paddle, ryczalt on payouts, VAT effect for an art. 113 seller. Comparison: shared doc "Perform Compass: porownanie sposobow oplaty".
 
 ## Open Questions
 
