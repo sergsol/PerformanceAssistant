@@ -29,7 +29,7 @@ export default function Home() {
   const labelCls = 'block text-sm font-medium text-slate-700 mb-1'
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <Nav />
       <main className="max-w-3xl mx-auto px-4 py-6">
         <h1 className="text-2xl font-medium mb-1">How is your performance really going?</h1>
@@ -65,12 +65,12 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="company" className={labelCls}>Company <span className="text-slate-400 font-normal">(optional)</span></label>
+              <label htmlFor="company" className={labelCls}>Company <span className="text-slate-600 font-normal">(optional)</span></label>
               <input id="company" name="company" value={company} maxLength={200} onChange={e => setCompany(e.target.value)}
                 placeholder="Acme Corp" className={inputCls} />
             </div>
             <div>
-              <label htmlFor="tech_context" className={labelCls}>Domain / tech context <span className="text-slate-400 font-normal">(optional)</span></label>
+              <label htmlFor="tech_context" className={labelCls}>Domain / tech context <span className="text-slate-600 font-normal">(optional)</span></label>
               <input id="tech_context" name="tech_context" value={techContext} maxLength={300} onChange={e => setTechContext(e.target.value)}
                 placeholder="e.g. fintech payments, mobile SDK" className={inputCls} />
             </div>

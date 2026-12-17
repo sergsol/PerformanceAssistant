@@ -74,7 +74,7 @@ export default function Assess() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <div className="print:hidden"><Nav /></div>
       <main className="max-w-3xl mx-auto px-4 py-6">
         <h1 className="text-xl font-medium mb-1">Your self-assessment</h1>
@@ -125,6 +125,7 @@ export default function Assess() {
             onChange={e => setText(e.target.value)}
             rows={8}
             required
+            aria-label="Your self-assessment"
             aria-describedby="length-hint"
             placeholder="Describe what you've been working on this performance cycle — include specific examples, numbers, and outcomes where you can."
             className="w-full border border-slate-300 rounded-lg px-3 py-3 text-base bg-white resize-y"

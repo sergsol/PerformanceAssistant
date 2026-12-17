@@ -5,7 +5,6 @@ import Privacy from './pages/Privacy'
 import Pricing from './pages/Pricing'
 import Terms from './pages/Terms'
 import Refund from './pages/Refund'
-import Footer from './components/Footer'
 import Feedback from './pages/Feedback'
 import SignIn from './pages/SignIn'
 import AuthConfirm from './pages/AuthConfirm'
@@ -13,7 +12,9 @@ import History from './pages/History'
 import Company from './pages/Company'
 import Achievements from './pages/Achievements'
 import Growth from './pages/Growth'
+import ReminderUnsubscribe from './pages/ReminderUnsubscribe'
 import AchievementsPrompt from './components/AchievementsPrompt'
+import Footer from './components/Footer'
 import WakeBanner from './components/WakeBanner'
 import { SelectionProvider } from './context/SelectionContext'
 import { AuthProvider } from './context/AuthContext'
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/growth" element={<Growth />} />
           <Route path="/achievements" element={<Achievements />} />
           <Route path="/company" element={<Company />} />
+          <Route path="/reminders/unsubscribe" element={<ReminderUnsubscribe />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/auth/confirm" element={<AuthConfirm />} />
           {/* Unknown paths (including old /login, /register, /profile, /history) go to the start. */}

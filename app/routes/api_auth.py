@@ -108,7 +108,9 @@ def magic_request(
     if not EMAIL_RE.match(email):
         raise HTTPException(status_code=422, detail="Enter a valid email address")
     limiter = request.app.state.magic_limiter
-    if not limiter.allow(f"e:{email}") or not limiter.allow(f"ip:{client_ip(request)}"):
+    # Per-IP first: a flood of random addresses from one client must not create a new
+    # per-address bucket for every request.
+    if not limiter.allow(f"ip:{client_ip(request)}") or not limiter.allow(f"e:{email}"):
         raise HTTPException(status_code=429, detail="Too many requests. Try again later.")
     token = service.create_magic_link(session, email)
     link = f"{get_settings().frontend_url.rstrip('/')}/auth/confirm#token={token}"

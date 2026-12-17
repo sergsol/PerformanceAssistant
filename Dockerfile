@@ -10,6 +10,10 @@ COPY migrations ./migrations
 
 RUN pip install --upgrade pip && pip install ".[monitoring]"
 
+# Run as an unprivileged user.
+RUN useradd --system --no-create-home appuser
+USER appuser
+
 # Render provides $PORT.
 ENV PORT=8000
 EXPOSE 8000

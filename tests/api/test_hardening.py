@@ -44,6 +44,18 @@ def test_api_docs_not_exposed(public_client, path):
     assert "swagger" not in public_client.get(path).text.lower()
 
 
+@pytest.mark.parametrize("env", ["production", "staging", "development"])
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_api_schema_is_not_served_outside_the_test_env(monkeypatch, env, path):
+    monkeypatch.setattr(get_settings(), "enable_accounts", False)
+    monkeypatch.setattr(get_settings(), "app_env", env)
+    resp = TestClient(create_app()).get(path)
+    # 404 on a bare API server; when the built frontend is present the SPA fallback answers with
+    # its HTML shell. Either way, no schema or docs UI is served.
+    assert resp.status_code == 404 or resp.headers["content-type"].startswith("text/html")
+    assert "openapi" not in resp.text.lower() and "swagger" not in resp.text.lower()
+
+
 def test_security_headers_and_no_store(public_client):
     r = public_client.get("/api/health")
     assert r.headers["x-content-type-options"] == "nosniff"

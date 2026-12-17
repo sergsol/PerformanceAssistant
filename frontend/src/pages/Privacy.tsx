@@ -4,7 +4,7 @@ import { ACCOUNTS_ENABLED } from '../api/auth'
 
 const CONTACT = 'https://github.com/sergsol/PerformanceAssistant/issues'
 const PRIVACY_EMAIL = 'privacy@performcompass.com'
-const CONTROLLER = 'Testing Serhii Soloshchenko (NIP 5223234453)'
+const CONTROLLER = 'Testing Serhii Soloshchenko (NIP 5223234453), ul. Ogniowa 4/52, Warszawa, Poland'
 
 const SECTIONS: { title: string; body: string[] }[] = [
   {
@@ -77,6 +77,13 @@ const SECTIONS: { title: string; body: string[] }[] = [
           ],
         },
         {
+          title: 'Email reminders (paid plan, optional)',
+          body: [
+            'If you turn reminders on, we store the date you agreed, how often you set goals, the months in which your company runs performance reviews (if you gave them), and a log of which kind of reminder we sent and when. We use this to avoid sending the same reminder twice.',
+            'Reminders are sent through our EU email provider, Scaleway. They contain only counts and a link, never the text of your goals or achievements. Every email has a link that turns reminders off, and you can turn them off on the Growth page at any time. They are off until you turn them on.',
+          ],
+        },
+        {
           title: 'What is kept in your browser',
           body: [
             'When you are signed in, your browser holds one cookie that keeps you signed in (a refresh token, HttpOnly, sent only to our API, valid for 30 days or until you sign out). It is strictly necessary for the sign-in and not used for tracking.',
@@ -144,7 +151,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <Nav />
       <main className="max-w-3xl mx-auto px-4 py-6" data-testid="privacy-page">
         <h1 className="text-2xl font-medium mb-1">Privacy &amp; GDPR</h1>

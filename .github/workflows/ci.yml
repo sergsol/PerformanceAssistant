@@ -75,7 +75,7 @@ jobs:
           SECRET_KEY: test-secret-ci
           TEST_POSTGRES_URL: postgresql+psycopg://test:test@localhost:5432/test
         run: |
-          pytest tests/unit tests/api -v --tb=short --no-header
+          pytest tests/unit tests/api -v --tb=short --no-header --cov=app --cov-report=term-missing --cov-fail-under=94
 
       - name: Upload test report (on failure)
         if: failure()
@@ -118,7 +118,7 @@ jobs:
         run: |
           cd frontend
           npm ci
-          VITE_ACCOUNTS=true npm run build
+          VITE_ACCOUNTS=true VITE_GOOGLE_CLIENT_ID=test-client-id.apps.googleusercontent.com npm run build
 
       - name: Start the app (stubbed LLM)
         env:
@@ -128,6 +128,8 @@ jobs:
           SECRET_KEY: test-secret-ci
           # Signed-in tier on, with the in-memory mail outbox (tests only).
           ENABLE_ACCOUNTS: "true"
+          ENABLE_REMINDERS: "true"
+          REMINDERS_TOKEN: test-reminders-token
           APP_ENV: test
           CORS_ORIGINS: http://localhost:8000
           FRONTEND_URL: http://localhost:8000
@@ -150,14 +152,14 @@ jobs:
         env:
           BASE_URL: http://localhost:8000
         run: |
-          pytest tests/ui -v --tb=short --no-header -m ui
+          pytest tests/ui -v --tb=short --no-header -m ui --tracing retain-on-failure --screenshot only-on-failure
 
       - name: Upload Playwright report (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: playwright-traces
+          path: test-results/
           retention-days: 7
 
   backup-dry-run:

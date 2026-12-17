@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 import httpx
@@ -18,6 +18,7 @@ class Message:
     to: str
     subject: str
     text: str
+    headers: dict[str, str] = field(default_factory=dict)  # e.g. List-Unsubscribe
 
 
 class Mailer(Protocol):
@@ -41,17 +42,19 @@ class ScalewayMailer:
         self.api_key, self.project_id, self.sender = api_key, project_id, sender
 
     def send(self, message: Message) -> None:
+        payload = {
+            "from": {"email": self.sender, "name": "Perform Compass"},
+            "to": [{"email": message.to}],
+            "subject": message.subject,
+            "text": message.text,
+            "project_id": self.project_id,
+        }
+        if message.headers:
+            payload["additional_headers"] = [
+                {"key": k, "value": v} for k, v in message.headers.items()
+            ]
         resp = httpx.post(
-            self.URL,
-            headers={"X-Auth-Token": self.api_key},
-            json={
-                "from": {"email": self.sender, "name": "Perform Compass"},
-                "to": [{"email": message.to}],
-                "subject": message.subject,
-                "text": message.text,
-                "project_id": self.project_id,
-            },
-            timeout=10,
+            self.URL, headers={"X-Auth-Token": self.api_key}, json=payload, timeout=10
         )
         resp.raise_for_status()
 

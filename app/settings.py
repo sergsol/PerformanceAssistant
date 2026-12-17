@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     magic_link_ttl_minutes: int = 15
     magic_link_limit_per_hour: int = 5
 
+    # --- Goal reminders (opt-in mail for paid users; needs enable_accounts) ---
+    enable_reminders: bool = False
+    api_public_url: str = "https://api.performcompass.com"  # base of one-click unsubscribe links
+    reminders_token: str = ""  # bearer token for POST /api/internal/reminders/run; empty = off
+
     # --- Auth lifetimes ---
     access_token_ttl_minutes: int = 15  # short-lived access token (JWT)
     refresh_token_ttl_days: int = 30  # longer-lived refresh token (server-side, revocable)
