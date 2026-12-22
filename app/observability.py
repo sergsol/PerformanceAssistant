@@ -26,6 +26,9 @@ PROCESS_STARTED = time.time()
 _PRICES_PER_M: dict[str, tuple[float, float]] = {
     "gpt-4o-mini": (0.15, 0.60),
     "gemini-2.5-flash": (0.30, 2.50),
+    # Google list price is $0.75/$3.75 through 2026-12-31 and $1.50/$7.50 from 2027-01-01;
+    # the higher, lasting rate keeps the estimate on the safe side.
+    "gemini-3.6-flash": (1.50, 7.50),
 }
 
 

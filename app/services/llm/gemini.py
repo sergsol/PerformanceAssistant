@@ -16,7 +16,7 @@ _BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-3.6-flash") -> None:
         self._api_key = api_key
         self._model = model
 
