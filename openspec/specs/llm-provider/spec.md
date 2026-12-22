@@ -6,7 +6,7 @@ Provider-agnostic generation of the assessment, selected by configuration.
 ## Requirements
 
 ### Requirement: Selectable provider
-The backend SHALL select its LLM through `LLM_PROVIDER`: `openai` (production default for this project), `gemini` (alternative, default model `gemini-2.5-flash`), `groq`, or `stub` (deterministic fake, used in tests and local development).
+The backend SHALL select its LLM through `LLM_PROVIDER`: `openai` (production default for this project), `gemini` (alternative, default model `gemini-3.6-flash`), `groq`, or `stub` (deterministic fake, used in tests and local development).
 
 #### Scenario: Stub in tests
 - **WHEN** `LLM_PROVIDER=stub`
