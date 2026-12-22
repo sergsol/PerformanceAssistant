@@ -8,7 +8,7 @@ context: |
 
   Stack: FastAPI + SQLModel backend (app/), React + Vite + Tailwind frontend (frontend/),
   scorecards in app/scorecard/*.yaml. LLM providers: OpenAI (primary) or Gemini
-  (gemini-2.5-flash), selected by LLM_PROVIDER; `stub` for tests.
+  (gemini-3.6-flash), selected by LLM_PROVIDER; `stub` for tests.
 
   Deploy: Render, Frankfurt. Backend web service (Docker) at api.performcompass.com and
   static frontend at performcompass.com (also topperformer.onrender.com). Frontend build vars
